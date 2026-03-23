@@ -938,53 +938,7 @@ function getOperationsPartitionedByPathIndex(requestedPaths, incomingValues, pre
     var newOperations = [];
     var indices = [];
 
-    if (isFirstSet) {
-        indices = previousIndices;
-        newOperations = convertArgumentsToFromJSONG(originalArgs, incomingValues, boundPath);
-    } else {
-        requestedPaths.forEach(function (r) {
-            var op = newOperations[newOperations.length - 1];
-            if (!op) {
-                op = newOperations[newOperations.length] = {jsong: incomingValues.jsong, paths: []};
-            }
-            if (hasSelector) {
-                if (typeof r.pathSetIndex !== 'undefined') {
-                    var pathSetIndex = r.pathSetIndex;
-                    var absoluteIndex = previousIndices[pathSetIndex];
-                    var hasIndex = typeof absoluteIndex === 'number' && absoluteIndex < valuesCount;
-                    if (op && op.pathSetIndex !== pathSetIndex && typeof op.pathSetIndex !== 'undefined') {
-                        if (op && op.paths.length > 1) {
-                            op.paths = fastCollapse(op.paths);
-                        }
-                        op = newOperations[newOperations.length] = {jsong: incomingValues.jsong, paths: []};
-                        op.pathSetIndex = pathSetIndex;
-                        hasIndex && (indices[indices.length] = absoluteIndex);
-                    } else if (typeof op.pathSetIndex === 'undefined') {
-                        hasIndex && (op.pathSetIndex = pathSetIndex);
-                        hasIndex && (indices[indices.length] = absoluteIndex);
-                    }
-                }
-            } else if (seedRequired) {
-                // single seed white board
-            } else {
-                // isValues
-            }
-            op.paths[op.paths.length] = r;
-            op.boundPath = op.boundPath || boundPath && boundPath.length && boundPath || undefined;
-        });
-
-        // Note: We have fast collapsed all operations at their closing for the next operation.
-        // so the last one needs to be collapsed
-        if (hasSelector) {
-            var op = newOperations[newOperations.length - 1];
-            if (op && op.paths.length > 1) {
-                op.paths = fastCollapse(op.paths);
-            }
-        }
-    }
-
-    return {ops: newOperations, indices: indices};
-}
+    
 
 function getOperationArgGroups(ops, name, format, values, hasSelector, onNext, errorSelector, isFirstSet, boundPath) {
     var opFormat = (isFirstSet && 'AsJSONG' || format);
