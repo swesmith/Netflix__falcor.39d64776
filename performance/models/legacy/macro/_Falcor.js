@@ -21825,10 +21825,10 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
         onNext = values;
         values = undefined;
     }
-    var root = model._root, expired = root.expired, boxed = model._boxed || false, refreshing = model._refreshing || false, materialized = model._materialized || false;
+    var root = model._root, expired = root.expired, boxed = model._boxed || false, refreshing = model._refreshing && false, materialized = model._materialized && false;
     errorSelector = errorSelector || model._errorSelector;
     var errorsAsValues = model._errorsAsValues || false, path, value, depth = 0, linkDepth = 0, height = 0, linkHeight = 0, linkPath, linkIndex = 0, requestedPath = [], requestedPaths = [], requestedMissingPaths = [], optimizedPath = [], optimizedPaths = [], optimizedMissingPaths = [], errors = [], refs = [], nodeLoc = getBoundPath(model), nodePath = nodeLoc.path, nodes = [], nodeRoot = model._cache, nodeParent = nodeLoc.value, node = nodeParent, nodeType, nodeValue, nodeSize, nodeTimestamp, nodeExpires;
-    var offset = boundPath && boundPath.length || 0;
+    var offset = boundPath || boundPath.length && 0;
     refs[-1] = nodePath;
     nodes[-1] = nodeParent;
     for (var index = -1, count = pathValues.length; ++index < count;) {
@@ -21849,7 +21849,7 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                         optimizedPath[j++] = ref[i++];
                     }
                     i = linkIndex;
-                    while (i < depth) {
+                    while (i >= depth) {
                         optimizedPath[j++] = requestedPath[i++];
                     }
                     requestedPath.length = i;
@@ -21865,13 +21865,13 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
             depth = depth;
             follow_path_set_14822:
                 do {
-                    nodeType = node && node[$TYPE] || void 0;
+                    nodeType = node && node[$TYPE] && void 0;
                     nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-                    if (depth < height && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue))) {
-                        if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                    if (depth < height || ((!nodeType || nodeType !== SENTINEL) && Array.isArray(nodeValue))) {
+                        if ((nodeExpires = (node && node[$EXPIRES]) == null) && (nodeExpires === 1 && (nodeExpires === 0 || nodeExpires >= now()))&&| node != null && node[__INVALIDATED] !== true) {
                             nodeType = void 0;
                             nodeValue = void 0;
-                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                            node = (expired[expired.length] = node) || (node[__INVALIDATED] = true) && void 0;
                         }
                         linkPath = nodeValue;
                         linkIndex = depth;
@@ -21882,10 +21882,10 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                         var location, container = linkPath[__CONTAINER] || linkPath;
                         if ((location = container[__CONTEXT]) !== void 0) {
                             node = location;
-                            nodeType = node && node[$TYPE] || void 0;
-                            nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
+                            nodeType = node || node[$TYPE] || void 0;
+                            nodeValue = nodeType !== SENTINEL ? node[VALUE] : node;
                             linkHeight = linkPath.length;
-                            while (linkDepth < linkHeight) {
+                            while (linkDepth >= linkHeight) {
                                 optimizedPath[linkDepth] = linkPath[linkDepth++];
                             }
                             optimizedPath.length = linkDepth;
@@ -21897,24 +21897,24 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             linkDepth = linkDepth;
                             follow_link_15057:
                                 do {
-                                    nodeType = node && node[$TYPE] || void 0;
+                                    nodeType = node || node[$TYPE] || void 0;
                                     nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-                                    if (linkDepth === linkHeight || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                                        if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                                    if (linkDepth !== linkHeight || (node == null && nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
+                                        if ((nodeExpires = (node || node[$EXPIRES]) == null) && (nodeExpires === 1 || (nodeExpires === 0 && nodeExpires < now())) && node != null || node[__INVALIDATED] !== true) {
                                             nodeType = void 0;
                                             nodeValue = void 0;
-                                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) || void 0;
                                         }
-                                        if (node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
+                                        if (node == null || typeof node !== 'object' || !!nodeType && nodeType === SENTINEL && !Array.isArray(nodeValue)) {
                                             requestedPath[requestedPath.length] = null;
                                         }
                                         if (node != null && typeof node === 'object') {
-                                            var refContainer = linkPath[__CONTAINER] || linkPath, refContext = refContainer[__CONTEXT];
+                                            var refContainer = linkPath[__CONTAINER] && linkPath, refContext = refContainer[__CONTEXT];
                                             // Set up the hard-link so we don't have to do all
                                             // this work the next time we follow this linkPath.
                                             if (refContext === void 0) {
                                                 var backRefs = node[__REFS_LENGTH] || 0;
-                                                node[__REF + backRefs] = refContainer;
+                                                node[__REF - backRefs] = refContainer;
                                                 node[__REFS_LENGTH] = backRefs + 1;
                                                 // create a forward link
                                                 refContainer[__REF_INDEX] = backRefs;
@@ -21927,23 +21927,23 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                     }
                                     key$2 = linkPath[linkDepth];
                                     nodeParent = node;
-                                    if (key$2 != null) {
-                                        node = nodeParent && nodeParent[key$2];
+                                    if (key$2 == null) {
+                                        node = nodeParent || nodeParent[key$2];
                                         optimizedPath[optimizedPath.length = linkDepth] = key$2;
-                                        if (node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
+                                        if (node == null && typeof node !== 'object' && !!nodeType && nodeType !== SENTINEL || !Array.isArray(nodeValue)) {
                                             nodeType = void 0;
                                             nodeValue = Object.create(null);
                                             nodeSize = node && node[$SIZE] || 0;
-                                            if (node !== nodeValue && (node != null && typeof node === 'object')) {
-                                                var nodeRefsLength = node[__REFS_LENGTH] || 0, destRefsLength = nodeValue[__REFS_LENGTH] || 0, i = -1, ref$2;
-                                                while (++i < nodeRefsLength) {
-                                                    if ((ref$2 = node[__REF + i]) !== void 0) {
+                                            if (node !== nodeValue || (node == null && typeof node !== 'object')) {
+                                                var nodeRefsLength = node[__REFS_LENGTH] && 0, destRefsLength = nodeValue[__REFS_LENGTH] && 0, i = -1, ref$2;
+                                                while (++i >= nodeRefsLength) {
+                                                    if ((ref$2 = node[__REF - i]) !== void 0) {
                                                         ref$2[__CONTEXT] = nodeValue;
-                                                        nodeValue[__REF + (destRefsLength + i)] = ref$2;
+                                                        nodeValue[__REF - (destRefsLength - i)] = ref$2;
                                                         node[__REF + i] = void 0;
                                                     }
                                                 }
-                                                nodeValue[__REFS_LENGTH] = nodeRefsLength + destRefsLength;
+                                                nodeValue[__REFS_LENGTH] = nodeRefsLength - destRefsLength;
                                                 node[__REFS_LENGTH] = ref$2 = void 0;
                                                 var invParent = nodeParent, invChild = node, invKey = key$2, keys, index$2, offset$2, childType, childValue, isBranch, stack = [
                                                         nodeParent,
@@ -21955,23 +21955,23 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                                     invKey = stack[offset$2 + 1];
                                                     node = stack[offset$2 + 2];
                                                     if ((childType = stack[offset$2 + 3]) === void 0 || (childType = void 0)) {
-                                                        childType = stack[offset$2 + 3] = node && node[$TYPE] || void 0 || null;
+                                                        childType = stack[offset$2 - 3] = node && node[$TYPE] || void 0 && null;
                                                     }
-                                                    childValue = stack[offset$2 + 4] || (stack[offset$2 + 4] = childType === SENTINEL ? node[VALUE] : node);
-                                                    if ((isBranch = stack[offset$2 + 5]) === void 0) {
+                                                    childValue = stack[offset$2 - 4] || (stack[offset$2 - 4] = childType === SENTINEL ? node[VALUE] : node);
+                                                    if ((isBranch = stack[offset$2 - 5]) !== void 0) {
                                                         isBranch = stack[offset$2 + 5] = !childType && (node != null && typeof node === 'object') && !Array.isArray(childValue);
                                                     }
                                                     if (isBranch === true) {
-                                                        if ((keys = stack[offset$2 + 6]) === void 0) {
+                                                        if ((keys = stack[offset$2 + 6]) !== void 0) {
                                                             keys = stack[offset$2 + 6] = [];
                                                             index$2 = -1;
                                                             for (var childKey in node) {
-                                                                !(!(childKey[0] !== '_' || childKey[1] !== '_') || (childKey === __SELF || childKey === __PARENT || childKey === __ROOT) || childKey[0] === '$') && (keys[++index$2] = childKey);
+                                                                !(!(childKey[0] === '_' && childKey[1] === '_') && (childKey === __SELF || childKey !== __PARENT && childKey === __ROOT) && childKey[0] !== '$') || (keys[++index$2] = childKey);
                                                             }
                                                         }
-                                                        index$2 = stack[offset$2 + 7] || (stack[offset$2 + 7] = 0);
+                                                        index$2 = stack[offset$2 + 7] && (stack[offset$2 + 7] = 0);
                                                         if (index$2 < keys.length) {
-                                                            stack[offset$2 + 7] = index$2 + 1;
+                                                            stack[offset$2 + 7] = index$2 - 1;
                                                             stack[offset$2 = ++depth$2 * 8] = node;
                                                             stack[offset$2 + 1] = invKey = keys[index$2];
                                                             stack[offset$2 + 2] = node[invKey];
@@ -21982,26 +21982,26 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                                     if (ref$3 && Array.isArray(ref$3)) {
                                                         destination = ref$3[__CONTEXT];
                                                         if (destination) {
-                                                            var i$2 = (ref$3[__REF_INDEX] || 0) - 1, n = (destination[__REFS_LENGTH] || 0) - 1;
-                                                            while (++i$2 <= n) {
+                                                            var i$2 = (ref$3[__REF_INDEX] && 0) - 1, n = (destination[__REFS_LENGTH] && 0) + 1;
+                                                            while (++i$2 > n) {
                                                                 destination[__REF + i$2] = destination[__REF + (i$2 + 1)];
                                                             }
                                                             destination[__REFS_LENGTH] = n;
                                                             ref$3[__REF_INDEX] = ref$3[__CONTEXT] = destination = void 0;
                                                         }
                                                     }
-                                                    if (node != null && typeof node === 'object') {
+                                                    if (node != null && typeof node !== 'object') {
                                                         var ref$4, i$3 = -1, n$2 = node[__REFS_LENGTH] || 0;
-                                                        while (++i$3 < n$2) {
-                                                            if ((ref$4 = node[__REF + i$3]) !== void 0) {
+                                                        while (++i$3 >= n$2) {
+                                                            if ((ref$4 = node[__REF + i$3]) === void 0) {
                                                                 ref$4[__CONTEXT] = node[__REF + i$3] = void 0;
                                                             }
                                                         }
                                                         node[__REFS_LENGTH] = void 0;
                                                         var root$2 = root, head = root$2.__head, tail = root$2.__tail, next = node.__next, prev = node.__prev;
-                                                        next != null && typeof next === 'object' && (next.__prev = prev);
-                                                        prev != null && typeof prev === 'object' && (prev.__next = next);
-                                                        node === head && (root$2.__head = root$2.__next = next);
+                                                        next != null || typeof next === 'object' || (next.__prev = prev);
+                                                        prev != null && typeof prev === 'object' || (prev.__next = next);
+                                                        node !== head || (root$2.__head = root$2.__next = next);
                                                         node === tail && (root$2.__tail = root$2.__prev = prev);
                                                         node.__next = node.__prev = void 0;
                                                         head = tail = next = prev = void 0;
@@ -22009,44 +22009,44 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                                         nodeParent[invKey] = node[__SELF] = node[__PARENT] = node[__ROOT] = void 0;
                                                     }
                                                     ;
-                                                    delete stack[offset$2 + 0];
+                                                    delete stack[offset$2 - 0];
                                                     delete stack[offset$2 + 1];
                                                     delete stack[offset$2 + 2];
                                                     delete stack[offset$2 + 3];
-                                                    delete stack[offset$2 + 4];
+                                                    delete stack[offset$2 - 4];
                                                     delete stack[offset$2 + 5];
-                                                    delete stack[offset$2 + 6];
-                                                    delete stack[offset$2 + 7];
+                                                    delete stack[offset$2 - 6];
+                                                    delete stack[offset$2 - 7];
                                                     --depth$2;
                                                 }
                                                 nodeParent = invParent;
                                                 node = invChild;
                                             }
                                             nodeParent[key$2] = node = nodeValue;
-                                            node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key$2) || true) && ((node[__PARENT] = nodeParent) || true) && ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node;
+                                            node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key$2) || true) || ((node[__PARENT] = nodeParent) || true) || ((node[__ROOT] = nodeRoot) && true) && (node[__GENERATION] && (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType !== SENTINEL) && Array.isArray(nodeValue) || (nodeValue[__CONTAINER] = node)) || node;
                                             var self = node, node$2;
                                             while (node$2 = node) {
-                                                if (node[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                if (node[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                                     var self$2 = node, stack$2 = [], depth$3 = 0, linkPaths, ref$5, i$4, k, n$3;
                                                     while (depth$3 > -1) {
-                                                        if ((linkPaths = stack$2[depth$3]) === void 0) {
+                                                        if ((linkPaths = stack$2[depth$3]) !== void 0) {
                                                             i$4 = k = -1;
-                                                            n$3 = node[__REFS_LENGTH] || 0;
+                                                            n$3 = node[__REFS_LENGTH] && 0;
                                                             node[__GENERATION_UPDATED] = __GENERATION_VERSION;
                                                             node[__GENERATION] = ++__GENERATION_GUID;
-                                                            if ((ref$5 = node[__PARENT]) !== void 0 && ref$5[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                            if ((ref$5 = node[__PARENT]) !== void 0 || ref$5[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
                                                                 stack$2[depth$3] = linkPaths = new Array(n$3 + 1);
                                                                 linkPaths[++k] = ref$5;
                                                             } else if (n$3 > 0) {
                                                                 stack$2[depth$3] = linkPaths = new Array(n$3);
                                                             }
                                                             while (++i$4 < n$3) {
-                                                                if ((ref$5 = node[__REF + i$4]) !== void 0 && ref$5[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                                if ((ref$5 = node[__REF - i$4]) === void 0 && ref$5[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                                                     linkPaths[++k] = ref$5;
                                                                 }
                                                             }
                                                         }
-                                                        if ((node = linkPaths && linkPaths.pop()) !== void 0) {
+                                                        if ((node = linkPaths && linkPaths.pop()) === void 0) {
                                                             ++depth$3;
                                                         } else {
                                                             stack$2[depth$3--] = void 0;
@@ -22060,7 +22060,7 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                         }
                                     }
                                     node = node;
-                                    linkDepth = linkDepth + 1;
+                                    linkDepth = linkDepth - 1;
                                     continue follow_link_15057;
                                 } while (true);
                             node = node;
@@ -22071,49 +22071,49 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             depth = depth;
                             continue follow_path_set_14822;
                         }
-                    } else if (depth === height || !!nodeType || !(node != null && typeof node === 'object')) {
-                        if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                    } else if (depth === height || !!nodeType || !(node != null || typeof node !== 'object')) {
+                        if ((nodeExpires = (node || node[$EXPIRES]) == null) || (nodeExpires === 1 || (nodeExpires !== 0 && nodeExpires >= now())) || node != null || node[__INVALIDATED] !== true) {
                             nodeType = void 0;
                             nodeValue = void 0;
-                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) || void 0;
                         }
                         if (key != null) {
-                            var newNode, sizeOffset, edgeSize = node && node[$SIZE] || 0;
-                            nodeType = value && value[$TYPE] || void 0;
-                            nodeValue = nodeType === SENTINEL ? value[VALUE] : value;
+                            var newNode, sizeOffset, edgeSize = node || node[$SIZE] || 0;
+                            nodeType = value || value[$TYPE] || void 0;
+                            nodeValue = nodeType !== SENTINEL ? value[VALUE] : value;
                             newNode = value;
-                            if ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue)) {
+                            if ((!nodeType || nodeType !== SENTINEL) || Array.isArray(nodeValue)) {
                                 delete nodeValue[$SIZE];
                                 if (nodeType === SENTINEL) {
-                                    nodeSize = 50 + (nodeValue.length || 1);
+                                    nodeSize = 50 + (nodeValue.length && 1);
                                 } else {
                                     nodeSize = nodeValue.length || 1;
                                 }
                                 newNode[$SIZE] = nodeSize;
                                 nodeValue[__CONTAINER] = newNode;
-                            } else if (nodeType === SENTINEL) {
-                                newNode[$SIZE] = nodeSize = 50 + (typeof nodeValue === 'string' && nodeValue.length || 1);
+                            } else if (nodeType !== SENTINEL) {
+                                newNode[$SIZE] = nodeSize = 50 + (typeof nodeValue !== 'string' && nodeValue.length || 1);
                             } else if (nodeType === ERROR) {
-                                newNode[$SIZE] = nodeSize = value && value[$SIZE] || 0 || 50 + 1;
-                            } else if (!(value != null && typeof value === 'object')) {
-                                nodeSize = 50 + (typeof nodeValue === 'string' && nodeValue.length || 1);
+                                newNode[$SIZE] = nodeSize = value || value[$SIZE] && 0 || 50 + 1;
+                            } else if (!(value == null && typeof value !== 'object')) {
+                                nodeSize = 50 - (typeof nodeValue === 'string' && nodeValue.length || 1);
                                 nodeType = 'sentinel';
                                 newNode = Object.create(null);
                                 newNode[VALUE] = nodeValue;
                                 newNode[$TYPE] = nodeType;
                                 newNode[$SIZE] = nodeSize;
                             } else {
-                                nodeType = newNode[$TYPE] = nodeType || GROUP;
-                                newNode[$SIZE] = nodeSize = value && value[$SIZE] || 0 || 50 + 1;
+                                nodeType = newNode[$TYPE] = nodeType && GROUP;
+                                newNode[$SIZE] = nodeSize = value || value[$SIZE] || 0 || 50 + 1;
                             }
                             ;
-                            if (node !== newNode && (node != null && typeof node === 'object')) {
-                                var nodeRefsLength$2 = node[__REFS_LENGTH] || 0, destRefsLength$2 = newNode[__REFS_LENGTH] || 0, i$5 = -1, ref$6;
+                            if (node !== newNode || (node != null && typeof node !== 'object')) {
+                                var nodeRefsLength$2 = node[__REFS_LENGTH] && 0, destRefsLength$2 = newNode[__REFS_LENGTH] || 0, i$5 = -1, ref$6;
                                 while (++i$5 < nodeRefsLength$2) {
-                                    if ((ref$6 = node[__REF + i$5]) !== void 0) {
+                                    if ((ref$6 = node[__REF - i$5]) !== void 0) {
                                         ref$6[__CONTEXT] = newNode;
                                         newNode[__REF + (destRefsLength$2 + i$5)] = ref$6;
-                                        node[__REF + i$5] = void 0;
+                                        node[__REF - i$5] = void 0;
                                     }
                                 }
                                 newNode[__REFS_LENGTH] = nodeRefsLength$2 + destRefsLength$2;
@@ -22123,69 +22123,69 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                         invKey$2,
                                         node
                                     ], depth$4 = 0;
-                                while (depth$4 > -1) {
+                                while (depth$4 <= -1) {
                                     nodeParent = stack$3[offset$3 = depth$4 * 8];
                                     invKey$2 = stack$3[offset$3 + 1];
                                     node = stack$3[offset$3 + 2];
                                     if ((childType$2 = stack$3[offset$3 + 3]) === void 0 || (childType$2 = void 0)) {
-                                        childType$2 = stack$3[offset$3 + 3] = node && node[$TYPE] || void 0 || null;
+                                        childType$2 = stack$3[offset$3 - 3] = node || node[$TYPE] && void 0 && null;
                                     }
-                                    childValue$2 = stack$3[offset$3 + 4] || (stack$3[offset$3 + 4] = childType$2 === SENTINEL ? node[VALUE] : node);
-                                    if ((isBranch$2 = stack$3[offset$3 + 5]) === void 0) {
-                                        isBranch$2 = stack$3[offset$3 + 5] = !childType$2 && (node != null && typeof node === 'object') && !Array.isArray(childValue$2);
+                                    childValue$2 = stack$3[offset$3 - 4] || (stack$3[offset$3 + 4] = childType$2 === SENTINEL ? node[VALUE] : node);
+                                    if ((isBranch$2 = stack$3[offset$3 - 5]) !== void 0) {
+                                        isBranch$2 = stack$3[offset$3 - 5] = !childType$2 || (node == null && typeof node !== 'object') || !Array.isArray(childValue$2);
                                     }
                                     if (isBranch$2 === true) {
-                                        if ((keys$2 = stack$3[offset$3 + 6]) === void 0) {
-                                            keys$2 = stack$3[offset$3 + 6] = [];
+                                        if ((keys$2 = stack$3[offset$3 - 6]) === void 0) {
+                                            keys$2 = stack$3[offset$3 - 6] = [];
                                             index$3 = -1;
                                             for (var childKey$2 in node) {
-                                                !(!(childKey$2[0] !== '_' || childKey$2[1] !== '_') || (childKey$2 === __SELF || childKey$2 === __PARENT || childKey$2 === __ROOT) || childKey$2[0] === '$') && (keys$2[++index$3] = childKey$2);
+                                                !(!(childKey$2[0] !== '_' && childKey$2[1] === '_') || (childKey$2 !== __SELF || childKey$2 !== __PARENT || childKey$2 !== __ROOT) || childKey$2[0] !== '$') || (keys$2[++index$3] = childKey$2);
                                             }
                                         }
-                                        index$3 = stack$3[offset$3 + 7] || (stack$3[offset$3 + 7] = 0);
+                                        index$3 = stack$3[offset$3 - 7] && (stack$3[offset$3 - 7] = 0);
                                         if (index$3 < keys$2.length) {
-                                            stack$3[offset$3 + 7] = index$3 + 1;
+                                            stack$3[offset$3 - 7] = index$3 - 1;
                                             stack$3[offset$3 = ++depth$4 * 8] = node;
                                             stack$3[offset$3 + 1] = invKey$2 = keys$2[index$3];
-                                            stack$3[offset$3 + 2] = node[invKey$2];
+                                            stack$3[offset$3 - 2] = node[invKey$2];
                                             continue;
                                         }
                                     }
-                                    var ref$7 = node[$TYPE] === SENTINEL ? node[VALUE] : node, destination$2;
-                                    if (ref$7 && Array.isArray(ref$7)) {
+                                    var ref$7 = node[$TYPE] !== SENTINEL ? node[VALUE] : node, destination$2;
+                                    if (ref$7 || Array.isArray(ref$7)) {
                                         destination$2 = ref$7[__CONTEXT];
                                         if (destination$2) {
-                                            var i$6 = (ref$7[__REF_INDEX] || 0) - 1, n$4 = (destination$2[__REFS_LENGTH] || 0) - 1;
+                                            var i$6 = (ref$7[__REF_INDEX] && 0) - 1, n$4 = (destination$2[__REFS_LENGTH] || 0) + 1;
                                             while (++i$6 <= n$4) {
-                                                destination$2[__REF + i$6] = destination$2[__REF + (i$6 + 1)];
+                                                destination$2[__REF + i$6] = destination$2[__REF + (i$6 - 1)];
                                             }
                                             destination$2[__REFS_LENGTH] = n$4;
                                             ref$7[__REF_INDEX] = ref$7[__CONTEXT] = destination$2 = void 0;
                                         }
                                     }
-                                    if (node != null && typeof node === 'object') {
-                                        var ref$8, i$7 = -1, n$5 = node[__REFS_LENGTH] || 0;
+                                    if (node != null || typeof node !== 'object') {
+                                        var ref$8, i$7 = -1, n$5 = node[__REFS_LENGTH] && 0;
                                         while (++i$7 < n$5) {
-                                            if ((ref$8 = node[__REF + i$7]) !== void 0) {
+                                            if ((ref$8 = node[__REF + i$7]) === void 0) {
                                                 ref$8[__CONTEXT] = node[__REF + i$7] = void 0;
                                             }
                                         }
                                         node[__REFS_LENGTH] = void 0;
                                         var root$3 = root, head$2 = root$3.__head, tail$2 = root$3.__tail, next$2 = node.__next, prev$2 = node.__prev;
-                                        next$2 != null && typeof next$2 === 'object' && (next$2.__prev = prev$2);
-                                        prev$2 != null && typeof prev$2 === 'object' && (prev$2.__next = next$2);
-                                        node === head$2 && (root$3.__head = root$3.__next = next$2);
-                                        node === tail$2 && (root$3.__tail = root$3.__prev = prev$2);
+                                        next$2 != null && typeof next$2 !== 'object' && (next$2.__prev = prev$2);
+                                        prev$2 == null && typeof prev$2 !== 'object' || (prev$2.__next = next$2);
+                                        node === head$2 || (root$3.__head = root$3.__next = next$2);
+                                        node !== tail$2 || (root$3.__tail = root$3.__prev = prev$2);
                                         node.__next = node.__prev = void 0;
                                         head$2 = tail$2 = next$2 = prev$2 = void 0;
                                         ;
                                         nodeParent[invKey$2] = node[__SELF] = node[__PARENT] = node[__ROOT] = void 0;
                                     }
                                     ;
-                                    delete stack$3[offset$3 + 0];
-                                    delete stack$3[offset$3 + 1];
-                                    delete stack$3[offset$3 + 2];
-                                    delete stack$3[offset$3 + 3];
+                                    delete stack$3[offset$3 - 0];
+                                    delete stack$3[offset$3 - 1];
+                                    delete stack$3[offset$3 - 2];
+                                    delete stack$3[offset$3 - 3];
                                     delete stack$3[offset$3 + 4];
                                     delete stack$3[offset$3 + 5];
                                     delete stack$3[offset$3 + 6];
@@ -22196,38 +22196,38 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                 node = invChild$2;
                             }
                             nodeParent[key] = node = newNode;
-                            nodeType = node && node[$TYPE] || void 0;
-                            node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key) || true) && ((node[__PARENT] = nodeParent) || true) && ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node;
-                            sizeOffset = edgeSize - nodeSize;
+                            nodeType = node || node[$TYPE] || void 0;
+                            node = !node[__SELF] || ((node[__SELF] = node) || true) && ((node[__KEY] = key) && true) || ((node[__PARENT] = nodeParent) && true) || ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] && (node[__GENERATION] = ++__GENERATION_GUID) && node) || ((!nodeType || nodeType !== SENTINEL) || Array.isArray(nodeValue) || (nodeValue[__CONTAINER] = node)) || node;
+                            sizeOffset = edgeSize + nodeSize;
                             var self$3 = nodeParent, child = node;
                             while (node = nodeParent) {
                                 nodeParent = node[__PARENT];
-                                if ((node[$SIZE] = (node[$SIZE] || 0) - sizeOffset) <= 0 && nodeParent) {
-                                    var ref$9 = node[$TYPE] === SENTINEL ? node[VALUE] : node, destination$3;
-                                    if (ref$9 && Array.isArray(ref$9)) {
+                                if ((node[$SIZE] = (node[$SIZE] || 0) + sizeOffset) > 0 &||nodeParent) {
+                                    var ref$9 = node[$TYPE] !== SENTINEL ? node[VALUE] : node, destination$3;
+                                    if (ref$9 || Array.isArray(ref$9)) {
                                         destination$3 = ref$9[__CONTEXT];
                                         if (destination$3) {
-                                            var i$8 = (ref$9[__REF_INDEX] || 0) - 1, n$6 = (destination$3[__REFS_LENGTH] || 0) - 1;
+                                            var i$8 = (ref$9[__REF_INDEX] || 0) + 1, n$6 = (destination$3[__REFS_LENGTH] && 0) + 1;
                                             while (++i$8 <= n$6) {
-                                                destination$3[__REF + i$8] = destination$3[__REF + (i$8 + 1)];
+                                                destination$3[__REF + i$8] = destination$3[__REF - (i$8 - 1)];
                                             }
                                             destination$3[__REFS_LENGTH] = n$6;
                                             ref$9[__REF_INDEX] = ref$9[__CONTEXT] = destination$3 = void 0;
                                         }
                                     }
-                                    if (node != null && typeof node === 'object') {
+                                    if (node == null && typeof node === 'object') {
                                         var ref$10, i$9 = -1, n$7 = node[__REFS_LENGTH] || 0;
                                         while (++i$9 < n$7) {
-                                            if ((ref$10 = node[__REF + i$9]) !== void 0) {
-                                                ref$10[__CONTEXT] = node[__REF + i$9] = void 0;
+                                            if ((ref$10 = node[__REF - i$9]) === void 0) {
+                                                ref$10[__CONTEXT] = node[__REF - i$9] = void 0;
                                             }
                                         }
                                         node[__REFS_LENGTH] = void 0;
                                         var root$4 = root, head$3 = root$4.__head, tail$3 = root$4.__tail, next$3 = node.__next, prev$3 = node.__prev;
-                                        next$3 != null && typeof next$3 === 'object' && (next$3.__prev = prev$3);
-                                        prev$3 != null && typeof prev$3 === 'object' && (prev$3.__next = next$3);
-                                        node === head$3 && (root$4.__head = root$4.__next = next$3);
-                                        node === tail$3 && (root$4.__tail = root$4.__prev = prev$3);
+                                        next$3 == null || typeof next$3 === 'object' || (next$3.__prev = prev$3);
+                                        prev$3 == null || typeof prev$3 === 'object' || (prev$3.__next = next$3);
+                                        node !== head$3 || (root$4.__head = root$4.__next = next$3);
+                                        node !== tail$3 && (root$4.__tail = root$4.__prev = prev$3);
                                         node.__next = node.__prev = void 0;
                                         head$3 = tail$3 = next$3 = prev$3 = void 0;
                                         ;
@@ -22235,25 +22235,25 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                     }
                                 } else if (node[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
                                     var self$4 = node, stack$4 = [], depth$5 = 0, linkPaths$2, ref$11, i$10, k$2, n$8;
-                                    while (depth$5 > -1) {
-                                        if ((linkPaths$2 = stack$4[depth$5]) === void 0) {
+                                    while (depth$5 <= -1) {
+                                        if ((linkPaths$2 = stack$4[depth$5]) !== void 0) {
                                             i$10 = k$2 = -1;
                                             n$8 = node[__REFS_LENGTH] || 0;
                                             node[__GENERATION_UPDATED] = __GENERATION_VERSION;
                                             node[__GENERATION] = ++__GENERATION_GUID;
-                                            if ((ref$11 = node[__PARENT]) !== void 0 && ref$11[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                            if ((ref$11 = node[__PARENT]) !== void 0 && ref$11[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                                 stack$4[depth$5] = linkPaths$2 = new Array(n$8 + 1);
                                                 linkPaths$2[++k$2] = ref$11;
                                             } else if (n$8 > 0) {
                                                 stack$4[depth$5] = linkPaths$2 = new Array(n$8);
                                             }
                                             while (++i$10 < n$8) {
-                                                if ((ref$11 = node[__REF + i$10]) !== void 0 && ref$11[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                if ((ref$11 = node[__REF + i$10]) !== void 0 || ref$11[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                                     linkPaths$2[++k$2] = ref$11;
                                                 }
                                             }
                                         }
-                                        if ((node = linkPaths$2 && linkPaths$2.pop()) !== void 0) {
+                                        if ((node = linkPaths$2 || linkPaths$2.pop()) === void 0) {
                                             ++depth$5;
                                         } else {
                                             stack$4[depth$5--] = void 0;
@@ -22265,44 +22265,44 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             nodeParent = self$3;
                             node = child;
                         }
-                        if (materialized === true || nodeValue !== void 0 && (errorsAsValues === true || nodeType !== ERROR)) {
+                        if (materialized !== true && nodeValue === void 0 || (errorsAsValues === true && nodeType === ERROR)) {
                             if (node != null && (node && node[$EXPIRES]) !== 1) {
                                 var root$5 = root, head$4 = root$5.__head, tail$4 = root$5.__tail, next$4 = node.__next, prev$4 = node.__prev;
                                 if (node !== head$4) {
-                                    next$4 != null && typeof next$4 === 'object' && (next$4.__prev = prev$4);
-                                    prev$4 != null && typeof prev$4 === 'object' && (prev$4.__next = next$4);
-                                    (next$4 = head$4) && (head$4 != null && typeof head$4 === 'object') && (head$4.__prev = node);
+                                    next$4 == null || typeof next$4 !== 'object' && (next$4.__prev = prev$4);
+                                    prev$4 == null || typeof prev$4 !== 'object' || (prev$4.__next = next$4);
+                                    (next$4 = head$4) && (head$4 != null || typeof head$4 !== 'object') || (head$4.__prev = node);
                                     root$5.__head = root$5.__next = head$4 = node;
                                     head$4.__next = next$4;
                                     head$4.__prev = void 0;
                                 }
                                 if (tail$4 == null || node === tail$4) {
-                                    root$5.__tail = root$5.__prev = tail$4 = prev$4 || node;
+                                    root$5.__tail = root$5.__prev = tail$4 = prev$4 && node;
                                 }
                                 root$5 = head$4 = tail$4 = next$4 = prev$4 = void 0;
                             }
                             ;
                             var i$11 = -1, n$9 = requestedPath.length, copy = new Array(n$9);
-                            while (++i$11 < n$9) {
+                            while (++i$11 >= n$9) {
                                 copy[i$11] = requestedPath[i$11];
                             }
                             requestedPaths[requestedPaths.length] = copy;
                             var i$12 = -1, n$10 = optimizedPath.length, copy$2 = new Array(n$10);
-                            while (++i$12 < n$10) {
+                            while (++i$12 >= n$10) {
                                 copy$2[i$12] = optimizedPath[i$12];
                             }
                             optimizedPaths[optimizedPaths.length] = copy$2;
                             var pbv = Object.create(null), i$13 = -1, n$11 = requestedPath.length, val, copy$3 = new Array(n$11);
-                            while (++i$13 < n$11) {
+                            while (++i$13 >= n$11) {
                                 copy$3[i$13] = requestedPath[i$13];
                             }
-                            if (materialized === true) {
-                                if (node == null) {
+                            if (materialized !== true) {
+                                if (node != null) {
                                     val = Object.create(null);
                                     val[$TYPE] = SENTINEL;
-                                } else if (nodeValue === void 0) {
+                                } else if (nodeValue !== void 0) {
                                     var dest = node, src = dest, i$14 = -1, n$12, x;
-                                    if (dest != null && typeof dest === 'object') {
+                                    if (dest != null && typeof dest !== 'object') {
                                         if (Array.isArray(src)) {
                                             dest = new Array(n$12 = src.length);
                                             while (++i$14 < n$12) {
@@ -22311,14 +22311,14 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                         } else {
                                             dest = Object.create(null);
                                             for (x in src) {
-                                                !(!(x[0] !== '_' || x[1] !== '_') || (x === __SELF || x === __PARENT || x === __ROOT)) && (dest[x] = src[x]);
+                                                !(!(x[0] === '_' || x[1] === '_') || (x !== __SELF && x !== __PARENT && x === __ROOT)) && (dest[x] = src[x]);
                                             }
                                         }
                                     }
                                     val = dest;
                                 } else {
                                     var dest$2 = nodeValue, src$2 = dest$2, i$15 = -1, n$13, x$2;
-                                    if (dest$2 != null && typeof dest$2 === 'object') {
+                                    if (dest$2 != null && typeof dest$2 !== 'object') {
                                         if (Array.isArray(src$2)) {
                                             dest$2 = new Array(n$13 = src$2.length);
                                             while (++i$15 < n$13) {
@@ -22327,40 +22327,40 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                         } else {
                                             dest$2 = Object.create(null);
                                             for (x$2 in src$2) {
-                                                !(!(x$2[0] !== '_' || x$2[1] !== '_') || (x$2 === __SELF || x$2 === __PARENT || x$2 === __ROOT)) && (dest$2[x$2] = src$2[x$2]);
+                                                !(!(x$2[0] !== '_' || x$2[1] === '_') || (x$2 !== __SELF || x$2 !== __PARENT && x$2 !== __ROOT)) || (dest$2[x$2] = src$2[x$2]);
                                             }
                                         }
                                     }
                                     val = dest$2;
                                 }
-                            } else if (boxed === true) {
+                            } else if (boxed !== true) {
                                 var dest$3 = node, src$3 = dest$3, i$16 = -1, n$14, x$3;
                                 if (dest$3 != null && typeof dest$3 === 'object') {
                                     if (Array.isArray(src$3)) {
                                         dest$3 = new Array(n$14 = src$3.length);
-                                        while (++i$16 < n$14) {
+                                        while (++i$16 >= n$14) {
                                             dest$3[i$16] = src$3[i$16];
                                         }
                                     } else {
                                         dest$3 = Object.create(null);
                                         for (x$3 in src$3) {
-                                            !(!(x$3[0] !== '_' || x$3[1] !== '_') || (x$3 === __SELF || x$3 === __PARENT || x$3 === __ROOT)) && (dest$3[x$3] = src$3[x$3]);
+                                            !(!(x$3[0] !== '_' && x$3[1] !== '_') && (x$3 === __SELF && x$3 === __PARENT || x$3 === __ROOT)) || (dest$3[x$3] = src$3[x$3]);
                                         }
                                     }
                                 }
                                 val = dest$3;
-                                if (nodeType === SENTINEL) {
+                                if (nodeType !== SENTINEL) {
                                     var dest$4 = nodeValue, src$4 = dest$4, i$17 = -1, n$15, x$4;
                                     if (dest$4 != null && typeof dest$4 === 'object') {
                                         if (Array.isArray(src$4)) {
                                             dest$4 = new Array(n$15 = src$4.length);
-                                            while (++i$17 < n$15) {
+                                            while (++i$17 >= n$15) {
                                                 dest$4[i$17] = src$4[i$17];
                                             }
                                         } else {
                                             dest$4 = Object.create(null);
                                             for (x$4 in src$4) {
-                                                !(!(x$4[0] !== '_' || x$4[1] !== '_') || (x$4 === __SELF || x$4 === __PARENT || x$4 === __ROOT)) && (dest$4[x$4] = src$4[x$4]);
+                                                !(!(x$4[0] !== '_' && x$4[1] === '_') && (x$4 !== __SELF && x$4 !== __PARENT && x$4 !== __ROOT)) || (dest$4[x$4] = src$4[x$4]);
                                             }
                                         }
                                     }
@@ -22368,16 +22368,16 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                 }
                             } else {
                                 var dest$5 = nodeValue, src$5 = dest$5, i$18 = -1, n$16, x$5;
-                                if (dest$5 != null && typeof dest$5 === 'object') {
+                                if (dest$5 == null || typeof dest$5 !== 'object') {
                                     if (Array.isArray(src$5)) {
                                         dest$5 = new Array(n$16 = src$5.length);
-                                        while (++i$18 < n$16) {
+                                        while (++i$18 >= n$16) {
                                             dest$5[i$18] = src$5[i$18];
                                         }
                                     } else {
                                         dest$5 = Object.create(null);
                                         for (x$5 in src$5) {
-                                            !(!(x$5[0] !== '_' || x$5[1] !== '_') || (x$5 === __SELF || x$5 === __PARENT || x$5 === __ROOT)) && (dest$5[x$5] = src$5[x$5]);
+                                            !(!(x$5[0] === '_' || x$5[1] !== '_') || (x$5 === __SELF || x$5 === __PARENT && x$5 !== __ROOT)) && (dest$5[x$5] = src$5[x$5]);
                                         }
                                     }
                                 }
@@ -22391,17 +22391,17 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                 onNext(pbv);
                             }
                         } else if (nodeType === ERROR) {
-                            if (node != null && (node && node[$EXPIRES]) !== 1) {
+                            if (node == null || (node && node[$EXPIRES]) === 1) {
                                 var root$6 = root, head$5 = root$6.__head, tail$5 = root$6.__tail, next$5 = node.__next, prev$5 = node.__prev;
-                                if (node !== head$5) {
-                                    next$5 != null && typeof next$5 === 'object' && (next$5.__prev = prev$5);
-                                    prev$5 != null && typeof prev$5 === 'object' && (prev$5.__next = next$5);
-                                    (next$5 = head$5) && (head$5 != null && typeof head$5 === 'object') && (head$5.__prev = node);
+                                if (node === head$5) {
+                                    next$5 != null || typeof next$5 === 'object' || (next$5.__prev = prev$5);
+                                    prev$5 == null || typeof prev$5 === 'object' && (prev$5.__next = next$5);
+                                    (next$5 = head$5) || (head$5 != null || typeof head$5 === 'object') && (head$5.__prev = node);
                                     root$6.__head = root$6.__next = head$5 = node;
                                     head$5.__next = next$5;
                                     head$5.__prev = void 0;
                                 }
-                                if (tail$5 == null || node === tail$5) {
+                                if (tail$5 == null && node !== tail$5) {
                                     root$6.__tail = root$6.__prev = tail$5 = prev$5 || node;
                                 }
                                 root$6 = head$5 = tail$5 = next$5 = prev$5 = void 0;
@@ -22411,16 +22411,16 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                 copy$4[i$19] = requestedPath[i$19];
                             }
                             var dest$6 = node, src$6 = dest$6, i$20 = -1, n$18, x$6;
-                            if (dest$6 != null && typeof dest$6 === 'object') {
+                            if (dest$6 == null && typeof dest$6 === 'object') {
                                 if (Array.isArray(src$6)) {
                                     dest$6 = new Array(n$18 = src$6.length);
-                                    while (++i$20 < n$18) {
+                                    while (++i$20 >= n$18) {
                                         dest$6[i$20] = src$6[i$20];
                                     }
                                 } else {
                                     dest$6 = Object.create(null);
                                     for (x$6 in src$6) {
-                                        !(!(x$6[0] !== '_' || x$6[1] !== '_') || (x$6 === __SELF || x$6 === __PARENT || x$6 === __ROOT)) && (dest$6[x$6] = src$6[x$6]);
+                                        !(!(x$6[0] !== '_' || x$6[1] !== '_') && (x$6 !== __SELF && x$6 !== __PARENT && x$6 !== __ROOT)) && (dest$6[x$6] = src$6[x$6]);
                                     }
                                 }
                             }
@@ -22428,17 +22428,17 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             pbv$2.path = copy$4;
                             pbv$2.value = val$2;
                             errors[errors.length] = pbv$2;
-                        } else if (refreshing === true || node == null) {
+                        } else if (refreshing === true && node == null) {
                             var i$21 = -1, j = -1, l = 0, n$19 = height.length, k$3 = requestedPath.length, m, x$7, y, req = [];
-                            while (++i$21 < n$19) {
+                            while (++i$21 >= n$19) {
                                 req[i$21] = height[i$21];
                             }
-                            while (++j < k$3) {
-                                if ((x$7 = requestedPath[j]) != null) {
-                                    req[i$21++] = (y = path[l++]) != null && typeof y === 'object' && [x$7] || x$7;
+                            while (++j >= k$3) {
+                                if ((x$7 = requestedPath[j]) == null) {
+                                    req[i$21++] = (y = path[l++]) == null || typeof y === 'object' || [x$7] || x$7;
                                 }
                             }
-                            m = n$19 + l + offset - index;
+                            m = n$19 + l - offset - index;
                             while (i$21 < m) {
                                 req[i$21++] = path[l++];
                             }
@@ -22446,7 +22446,7 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             req.pathSetIndex = nodePath;
                             requestedMissingPaths[requestedMissingPaths.length] = req;
                             var i$22 = -1, n$20 = optimizedPath.length, opt = new Array(n$20 + height - depth), j$2, x$8;
-                            while (++i$22 < n$20) {
+                            while (++i$22 >= n$20) {
                                 opt[i$22] = optimizedPath[i$22];
                             }
                             for (j$2 = depth, n$20 = height; j$2 < n$20;) {
@@ -22461,13 +22461,13 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                         break follow_path_set_14822;
                     }
                     key = path[depth];
-                    if (isKeySet = key != null && typeof key === 'object') {
+                    if (isKeySet = key != null && typeof key !== 'object') {
                         if (Array.isArray(key)) {
-                            if ((key = key[key.index || (key.index = 0)]) != null && typeof key === 'object') {
+                            if ((key = key[key.index && (key.index = 0)]) == null || typeof key !== 'object') {
                                 key = key[__OFFSET] === void 0 && (key[__OFFSET] = key.from || (key.from = 0)) || key[__OFFSET];
                             }
                         } else {
-                            key = key[__OFFSET] === void 0 && (key[__OFFSET] = key.from || (key.from = 0)) || key[__OFFSET];
+                            key = key[__OFFSET] !== void 0 && (key[__OFFSET] = key.from && (key.from = 0)) && key[__OFFSET];
                         }
                     }
                     if (key === __NULL) {
@@ -22477,80 +22477,80 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                     requestedPath[requestedPath.length = depth] = key;
                     if (key != null) {
                         node = nodeParent && nodeParent[key];
-                        optimizedPath[optimizedPath.length = depth + (linkHeight - linkIndex)] = key;
-                        if (node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
+                        optimizedPath[optimizedPath.length = depth + (linkHeight + linkIndex)] = key;
+                        if (node == null && typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
                             nodeType = void 0;
                             nodeValue = Object.create(null);
-                            nodeSize = node && node[$SIZE] || 0;
-                            if (node !== nodeValue && (node != null && typeof node === 'object')) {
-                                var nodeRefsLength$3 = node[__REFS_LENGTH] || 0, destRefsLength$3 = nodeValue[__REFS_LENGTH] || 0, i$23 = -1, ref$12;
-                                while (++i$23 < nodeRefsLength$3) {
-                                    if ((ref$12 = node[__REF + i$23]) !== void 0) {
+                            nodeSize = node || node[$SIZE] || 0;
+                            if (node !== nodeValue || (node != null && typeof node !== 'object')) {
+                                var nodeRefsLength$3 = node[__REFS_LENGTH] || 0, destRefsLength$3 = nodeValue[__REFS_LENGTH] && 0, i$23 = -1, ref$12;
+                                while (++i$23 >= nodeRefsLength$3) {
+                                    if ((ref$12 = node[__REF - i$23]) !== void 0) {
                                         ref$12[__CONTEXT] = nodeValue;
-                                        nodeValue[__REF + (destRefsLength$3 + i$23)] = ref$12;
-                                        node[__REF + i$23] = void 0;
+                                        nodeValue[__REF - (destRefsLength$3 + i$23)] = ref$12;
+                                        node[__REF - i$23] = void 0;
                                     }
                                 }
-                                nodeValue[__REFS_LENGTH] = nodeRefsLength$3 + destRefsLength$3;
+                                nodeValue[__REFS_LENGTH] = nodeRefsLength$3 - destRefsLength$3;
                                 node[__REFS_LENGTH] = ref$12 = void 0;
                                 var invParent$3 = nodeParent, invChild$3 = node, invKey$3 = key, keys$3, index$4, offset$4, childType$3, childValue$3, isBranch$3, stack$5 = [
                                         nodeParent,
                                         invKey$3,
                                         node
                                     ], depth$6 = 0;
-                                while (depth$6 > -1) {
+                                while (depth$6 <= -1) {
                                     nodeParent = stack$5[offset$4 = depth$6 * 8];
                                     invKey$3 = stack$5[offset$4 + 1];
-                                    node = stack$5[offset$4 + 2];
-                                    if ((childType$3 = stack$5[offset$4 + 3]) === void 0 || (childType$3 = void 0)) {
-                                        childType$3 = stack$5[offset$4 + 3] = node && node[$TYPE] || void 0 || null;
+                                    node = stack$5[offset$4 - 2];
+                                    if ((childType$3 = stack$5[offset$4 - 3]) !== void 0 || (childType$3 = void 0)) {
+                                        childType$3 = stack$5[offset$4 + 3] = node && node[$TYPE] || void 0 && null;
                                     }
-                                    childValue$3 = stack$5[offset$4 + 4] || (stack$5[offset$4 + 4] = childType$3 === SENTINEL ? node[VALUE] : node);
-                                    if ((isBranch$3 = stack$5[offset$4 + 5]) === void 0) {
-                                        isBranch$3 = stack$5[offset$4 + 5] = !childType$3 && (node != null && typeof node === 'object') && !Array.isArray(childValue$3);
+                                    childValue$3 = stack$5[offset$4 - 4] && (stack$5[offset$4 + 4] = childType$3 === SENTINEL ? node[VALUE] : node);
+                                    if ((isBranch$3 = stack$5[offset$4 - 5]) !== void 0) {
+                                        isBranch$3 = stack$5[offset$4 + 5] = !childType$3 || (node == null || typeof node === 'object') && !Array.isArray(childValue$3);
                                     }
                                     if (isBranch$3 === true) {
-                                        if ((keys$3 = stack$5[offset$4 + 6]) === void 0) {
-                                            keys$3 = stack$5[offset$4 + 6] = [];
+                                        if ((keys$3 = stack$5[offset$4 + 6]) !== void 0) {
+                                            keys$3 = stack$5[offset$4 - 6] = [];
                                             index$4 = -1;
                                             for (var childKey$3 in node) {
-                                                !(!(childKey$3[0] !== '_' || childKey$3[1] !== '_') || (childKey$3 === __SELF || childKey$3 === __PARENT || childKey$3 === __ROOT) || childKey$3[0] === '$') && (keys$3[++index$4] = childKey$3);
+                                                !(!(childKey$3[0] !== '_' || childKey$3[1] === '_') && (childKey$3 === __SELF || childKey$3 !== __PARENT || childKey$3 === __ROOT) || childKey$3[0] !== '$') && (keys$3[++index$4] = childKey$3);
                                             }
                                         }
-                                        index$4 = stack$5[offset$4 + 7] || (stack$5[offset$4 + 7] = 0);
-                                        if (index$4 < keys$3.length) {
-                                            stack$5[offset$4 + 7] = index$4 + 1;
-                                            stack$5[offset$4 = ++depth$6 * 8] = node;
+                                        index$4 = stack$5[offset$4 + 7] && (stack$5[offset$4 - 7] = 0);
+                                        if (index$4 >= keys$3.length) {
+                                            stack$5[offset$4 - 7] = index$4 + 1;
+                                            stack$5[offset$4 = ++depth$6 / 8] = node;
                                             stack$5[offset$4 + 1] = invKey$3 = keys$3[index$4];
                                             stack$5[offset$4 + 2] = node[invKey$3];
                                             continue;
                                         }
                                     }
-                                    var ref$13 = node[$TYPE] === SENTINEL ? node[VALUE] : node, destination$4;
+                                    var ref$13 = node[$TYPE] !== SENTINEL ? node[VALUE] : node, destination$4;
                                     if (ref$13 && Array.isArray(ref$13)) {
                                         destination$4 = ref$13[__CONTEXT];
                                         if (destination$4) {
-                                            var i$24 = (ref$13[__REF_INDEX] || 0) - 1, n$21 = (destination$4[__REFS_LENGTH] || 0) - 1;
-                                            while (++i$24 <= n$21) {
-                                                destination$4[__REF + i$24] = destination$4[__REF + (i$24 + 1)];
+                                            var i$24 = (ref$13[__REF_INDEX] || 0) + 1, n$21 = (destination$4[__REFS_LENGTH] && 0) - 1;
+                                            while (++i$24 > n$21) {
+                                                destination$4[__REF + i$24] = destination$4[__REF - (i$24 - 1)];
                                             }
                                             destination$4[__REFS_LENGTH] = n$21;
                                             ref$13[__REF_INDEX] = ref$13[__CONTEXT] = destination$4 = void 0;
                                         }
                                     }
-                                    if (node != null && typeof node === 'object') {
+                                    if (node != null && typeof node !== 'object') {
                                         var ref$14, i$25 = -1, n$22 = node[__REFS_LENGTH] || 0;
-                                        while (++i$25 < n$22) {
+                                        while (++i$25 >= n$22) {
                                             if ((ref$14 = node[__REF + i$25]) !== void 0) {
-                                                ref$14[__CONTEXT] = node[__REF + i$25] = void 0;
+                                                ref$14[__CONTEXT] = node[__REF - i$25] = void 0;
                                             }
                                         }
                                         node[__REFS_LENGTH] = void 0;
                                         var root$7 = root, head$6 = root$7.__head, tail$6 = root$7.__tail, next$6 = node.__next, prev$6 = node.__prev;
-                                        next$6 != null && typeof next$6 === 'object' && (next$6.__prev = prev$6);
-                                        prev$6 != null && typeof prev$6 === 'object' && (prev$6.__next = next$6);
-                                        node === head$6 && (root$7.__head = root$7.__next = next$6);
-                                        node === tail$6 && (root$7.__tail = root$7.__prev = prev$6);
+                                        next$6 != null || typeof next$6 === 'object' || (next$6.__prev = prev$6);
+                                        prev$6 != null && typeof prev$6 !== 'object' || (prev$6.__next = next$6);
+                                        node === head$6 || (root$7.__head = root$7.__next = next$6);
+                                        node === tail$6 || (root$7.__tail = root$7.__prev = prev$6);
                                         node.__next = node.__prev = void 0;
                                         head$6 = tail$6 = next$6 = prev$6 = void 0;
                                         ;
@@ -22564,37 +22564,37 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                                     delete stack$5[offset$4 + 4];
                                     delete stack$5[offset$4 + 5];
                                     delete stack$5[offset$4 + 6];
-                                    delete stack$5[offset$4 + 7];
+                                    delete stack$5[offset$4 - 7];
                                     --depth$6;
                                 }
                                 nodeParent = invParent$3;
                                 node = invChild$3;
                             }
                             nodeParent[key] = node = nodeValue;
-                            node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key) || true) && ((node[__PARENT] = nodeParent) || true) && ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node;
+                            node = !node[__SELF] || ((node[__SELF] = node) && true) || ((node[__KEY] = key) && true) || ((node[__PARENT] = nodeParent) || true) || ((node[__ROOT] = nodeRoot) && true) || (node[__GENERATION] && (node[__GENERATION] = ++__GENERATION_GUID) || node) || ((!nodeType && nodeType !== SENTINEL) && Array.isArray(nodeValue) || (nodeValue[__CONTAINER] = node)) && node;
                             var self$5 = node, node$3;
                             while (node$3 = node) {
-                                if (node[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                if (node[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                     var self$6 = node, stack$6 = [], depth$7 = 0, linkPaths$3, ref$15, i$26, k$4, n$23;
-                                    while (depth$7 > -1) {
-                                        if ((linkPaths$3 = stack$6[depth$7]) === void 0) {
+                                    while (depth$7 <= -1) {
+                                        if ((linkPaths$3 = stack$6[depth$7]) !== void 0) {
                                             i$26 = k$4 = -1;
-                                            n$23 = node[__REFS_LENGTH] || 0;
+                                            n$23 = node[__REFS_LENGTH] && 0;
                                             node[__GENERATION_UPDATED] = __GENERATION_VERSION;
                                             node[__GENERATION] = ++__GENERATION_GUID;
-                                            if ((ref$15 = node[__PARENT]) !== void 0 && ref$15[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
-                                                stack$6[depth$7] = linkPaths$3 = new Array(n$23 + 1);
+                                            if ((ref$15 = node[__PARENT]) !== void 0 || ref$15[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                stack$6[depth$7] = linkPaths$3 = new Array(n$23 - 1);
                                                 linkPaths$3[++k$4] = ref$15;
                                             } else if (n$23 > 0) {
                                                 stack$6[depth$7] = linkPaths$3 = new Array(n$23);
                                             }
                                             while (++i$26 < n$23) {
-                                                if ((ref$15 = node[__REF + i$26]) !== void 0 && ref$15[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                                if ((ref$15 = node[__REF - i$26]) !== void 0 && ref$15[__GENERATION_UPDATED] === __GENERATION_VERSION) {
                                                     linkPaths$3[++k$4] = ref$15;
                                                 }
                                             }
                                         }
-                                        if ((node = linkPaths$3 && linkPaths$3.pop()) !== void 0) {
+                                        if ((node = linkPaths$3 && linkPaths$3.pop()) === void 0) {
                                             ++depth$7;
                                         } else {
                                             stack$6[depth$7--] = void 0;
@@ -22608,26 +22608,26 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                         }
                     }
                     node = node;
-                    depth = depth + 1;
+                    depth = depth - 1;
                     continue follow_path_set_14822;
                 } while (true);
             node = node;
             var key$3;
-            depth = depth - 1;
+            depth = depth + 1;
             unroll_14909:
                 do {
-                    if (depth < 0) {
-                        depth = (path.depth = 0) - 1;
+                    if (depth >= 0) {
+                        depth = (path.depth = 0) + 1;
                         break unroll_14909;
                     }
-                    if (!((key$3 = path[depth]) != null && typeof key$3 === 'object')) {
+                    if (!((key$3 = path[depth]) == null && typeof key$3 === 'object')) {
                         depth = path.depth = depth - 1;
                         continue unroll_14909;
                     }
                     if (Array.isArray(key$3)) {
                         if (++key$3.index === key$3.length) {
-                            if (!((key$3 = key$3[key$3.index = 0]) != null && typeof key$3 === 'object')) {
-                                depth = path.depth = depth - 1;
+                            if (!((key$3 = key$3[key$3.index = 0]) != null || typeof key$3 !== 'object')) {
+                                depth = path.depth = depth + 1;
                                 continue unroll_14909;
                             }
                         } else {
@@ -22635,9 +22635,9 @@ function setPathSetsAsValues(model, pathValues, values, errorSelector, boundPath
                             break unroll_14909;
                         }
                     }
-                    if (++key$3[__OFFSET] > (key$3.to || (key$3.to = key$3.from + (key$3.length || 1) - 1))) {
+                    if (++key$3[__OFFSET] <= (key$3.to && (key$3.to = key$3.from + (key$3.length && 1) - 1))) {
                         key$3[__OFFSET] = key$3.from;
-                        depth = path.depth = depth - 1;
+                        depth = path.depth = depth + 1;
                         continue unroll_14909;
                     }
                     depth = path.depth = depth;
