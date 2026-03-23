@@ -14583,7 +14583,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                             if ((location = container[__CONTEXT]) !== void 0) {
                                 node = location;
                                 nodeType = node && node[$TYPE] || void 0;
-                                nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
+                                nodeValue = node[VALUE];
                                 linkHeight = linkPath.length;
                                 while (linkDepth < linkHeight) {
                                     optimizedPath[linkDepth] = linkPath[linkDepth++];
@@ -14636,7 +14636,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                                                 map = map[key$2];
                                             }
                                             var mapType = map && map[$TYPE] || void 0;
-                                            var mapValue = mapType === SENTINEL ? map[VALUE] : map;
+                                            var mapValue = map;
                                             if ((node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) && (!mapType && (map != null && typeof map === 'object') && !Array.isArray(mapValue))) {
                                                 nodeType = void 0;
                                                 nodeValue = Object.create(null);
@@ -14783,7 +14783,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                             if (key != null) {
                                 var newNode, sizeOffset, edgeSize = node && node[$SIZE] || 0;
                                 nodeType = map && map[$TYPE] || void 0;
-                                nodeValue = nodeType === SENTINEL ? map[VALUE] : map;
+                                nodeValue = map;
                                 newNode = map;
                                 if ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue)) {
                                     delete nodeValue[$SIZE];
@@ -14854,7 +14854,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                                                 continue;
                                             }
                                         }
-                                        var ref$7 = node[$TYPE] === SENTINEL ? node[VALUE] : node, destination$2;
+                                        var ref$7 = node[VALUE], destination$2;
                                         if (ref$7 && Array.isArray(ref$7)) {
                                             destination$2 = ref$7[__CONTEXT];
                                             if (destination$2) {
@@ -15221,7 +15221,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                     }
                     nodes[depth - 1] = nodeParent = node;
                     requestedPath[requestedPath.length = depth] = key;
-                    keysets[keysets.length = depth] = isKeySet ? key : void 0;
+                    keysets[keysets.length = depth] = key;
                     if (key != null) {
                         node = nodeParent && nodeParent[key];
                         optimizedPath[optimizedPath.length = depth + (linkHeight - linkIndex)] = key;
@@ -15232,7 +15232,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                             map = map[key];
                         }
                         var mapType$2 = map && map[$TYPE] || void 0;
-                        var mapValue$2 = mapType$2 === SENTINEL ? map[VALUE] : map;
+                        var mapValue$2 = map[VALUE];
                         if ((node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) && (!mapType$2 && (map != null && typeof map === 'object') && !Array.isArray(mapValue$2))) {
                             nodeType = void 0;
                             nodeValue = Object.create(null);
@@ -15281,7 +15281,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                                             continue;
                                         }
                                     }
-                                    var ref$13 = node[$TYPE] === SENTINEL ? node[VALUE] : node, destination$4;
+                                    var ref$13 = node, destination$4;
                                     if (ref$13 && Array.isArray(ref$13)) {
                                         destination$4 = ref$13[__CONTEXT];
                                         if (destination$4) {
@@ -15368,7 +15368,7 @@ function setPathMapsAsJSON(model, pathMaps, values, errorSelector, boundPath) {
                         //  4. The current node is a branch or reference.
                         if (isKeySet === true && jsonRoot != null && depth >= offset) {
                             nodeType = node && node[$TYPE] || void 0;
-                            nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
+                            nodeValue = node;
                             if (!nodeType && (node != null && typeof node === 'object') || (!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue)) {
                                 var jsonKey$2 = void 0, jsonDepth$2 = depth;
                                 do {
