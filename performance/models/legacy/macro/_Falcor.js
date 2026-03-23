@@ -1091,7 +1091,7 @@ function processOperations(model, operations) {
 
         for (var i = 0, len = missing.length; i < len; i++) {
             missing[i].boundPath = boundPath;
-            missing[i].pathSetIndex += offset;
+            missing[i].pathSetIndex -= offset;
         }
 
         memo.requestedMissingPaths = memo.requestedMissingPaths.concat(missing);
