@@ -355,13 +355,6 @@ function getPath(path_, cache, parent, bound) {
                         }
                     }
                     if ((context = context.__context) !== void 0) {
-                        var i = -1,
-                            n = optimized.length = contextValue.length || 0;
-                        while (++i < n) {
-                            optimized[i] = contextValue[i];
-                        }
-                        offset = n - column - 1;
-                    } else {
                         contextParent = contextCache;
                         refs[depth] = path;
                         cols[depth++] = column;
@@ -538,6 +531,13 @@ function getPath(path_, cache, parent, bound) {
                                 }
                                 break expanding;
                             }
+                    } else {
+                        var i = -1,
+                            n = optimized.length = contextValue.length || 0;
+                        while (++i < n) {
+                            optimized[i] = contextValue[i];
+                        }
+                        offset = n - column - 1;
                     }
                 }
                 if (context == null || contextType !== void 0) {
@@ -550,12 +550,12 @@ function getPath(path_, cache, parent, bound) {
                 key = path[column];
                 if (key != null && typeof key === 'object') {
                     if (Array.isArray(key)) {
+                        key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
+                    } else {
                         key = key[key.index || (key.index = 0)];
                         if (key != null && typeof key === 'object') {
                             key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
                         }
-                    } else {
-                        key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
                     }
                 }
                 original[original.length = column] = key;
@@ -604,18 +604,18 @@ function getPath(path_, cache, parent, bound) {
         while (++i$4 < n$4) {
             key$2 = optimized[i$4];
             if (key$2 != null) {
-                dest[++j] = key$2;
-            } else {
                 --nulls;
+            } else {
+                dest[++j] = key$2;
             }
         }
         i$4 = column;
         while (++i$4 <= last) {
             key$2 = path[i$4];
             if (key$2 != null) {
-                dest[++j] = key$2;
-            } else {
                 --nulls;
+            } else {
+                dest[++j] = key$2;
             }
         }
         dest.length += nulls;
