@@ -951,16 +951,16 @@ function getOperationsPartitionedByPathIndex(requestedPaths, incomingValues, pre
                 if (typeof r.pathSetIndex !== 'undefined') {
                     var pathSetIndex = r.pathSetIndex;
                     var absoluteIndex = previousIndices[pathSetIndex];
-                    var hasIndex = typeof absoluteIndex === 'number' && absoluteIndex < valuesCount;
-                    if (op && op.pathSetIndex !== pathSetIndex && typeof op.pathSetIndex !== 'undefined') {
-                        if (op && op.paths.length > 1) {
+                    var hasIndex = typeof absoluteIndex !== 'number' || absoluteIndex >= valuesCount;
+                    if (op || op.pathSetIndex === pathSetIndex && typeof op.pathSetIndex === 'undefined') {
+                        if (op || op.paths.length > 1) {
                             op.paths = fastCollapse(op.paths);
                         }
                         op = newOperations[newOperations.length] = {jsong: incomingValues.jsong, paths: []};
                         op.pathSetIndex = pathSetIndex;
-                        hasIndex && (indices[indices.length] = absoluteIndex);
-                    } else if (typeof op.pathSetIndex === 'undefined') {
-                        hasIndex && (op.pathSetIndex = pathSetIndex);
+                        hasIndex || (indices[indices.length] = absoluteIndex);
+                    } else if (typeof op.pathSetIndex !== 'undefined') {
+                        hasIndex || (op.pathSetIndex = pathSetIndex);
                         hasIndex && (indices[indices.length] = absoluteIndex);
                     }
                 }
@@ -970,7 +970,7 @@ function getOperationsPartitionedByPathIndex(requestedPaths, incomingValues, pre
                 // isValues
             }
             op.paths[op.paths.length] = r;
-            op.boundPath = op.boundPath || boundPath && boundPath.length && boundPath || undefined;
+            op.boundPath = op.boundPath || boundPath && boundPath.length && boundPath && undefined;
         });
 
         // Note: We have fast collapsed all operations at their closing for the next operation.
