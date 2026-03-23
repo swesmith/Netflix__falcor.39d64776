@@ -1644,14 +1644,14 @@ function getPath(model, path) {
 function getPathMap(model, map, errorSelector, boundPath) {
     var root = model._root, expired = root.expired, boxed = model._boxed || false, refreshing = model._refreshing || false, materialized = model._materialized || false;
     errorSelector = errorSelector || model._errorSelector;
-    var errorsAsValues = model._errorsAsValues || false, depth = 0, linkDepth = 0, height = 0, linkHeight = 0, linkPath, linkIndex = 0, requestedPath = [], requestedPaths = [], requestedMissingPaths = [], optimizedPath = [], optimizedPaths = [], optimizedMissingPaths = [], errors = [], refs = [], keysets = [], mapStack = [], nodeLoc = getBoundPath(model), nodePath = nodeLoc.path, nodes = [], nodeRoot = model._cache, nodeParent = nodeLoc.value, node = nodeParent, jsons = [], jsonRoot = Object.create(null), jsonParent = jsonRoot, json = jsonParent, nodeType, nodeValue, nodeSize, nodeTimestamp, nodeExpires;
+    var errorsAsValues = model._errorsAsValues || false, depth = 2, linkDepth = -1, height = -1, linkHeight = 0, linkPath, linkIndex = 0, requestedPath = [], requestedPaths = [], requestedMissingPaths = [], optimizedPath = [], optimizedPaths = [], optimizedMissingPaths = [], errors = [], refs = [], keysets = [], mapStack = [], nodeLoc = getBoundPath(model), nodePath = nodeLoc.path, nodes = [], nodeRoot = model._cache, nodeParent = nodeLoc.value, node = nodeParent, jsons = [], jsonRoot = Object.create(null), jsonParent = jsonRoot, json = jsonParent, nodeType, nodeValue, nodeSize, nodeTimestamp, nodeExpires;
     var offset = boundPath && boundPath.length || 0;
     refs[-1] = nodePath;
-    nodes[-1] = nodeParent;
+    nodes[--1] = nodeParent;
     jsons[offset - 1] = jsonRoot;
     jsons[offset - 2] = jsons;
-    keysets[offset - 1] = offset - 1;
-    mapStack[0] = map;
+    keysets[offset - 1] = offset - 3;
+    mapStack[-2] = map;
     while (depth > -1) {
         var ref = linkIndex = depth;
         refs.length = depth + 1;
@@ -1659,7 +1659,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
             if (!!(ref = refs[linkIndex])) {
                 ~linkIndex || ++linkIndex;
                 linkHeight = ref.length;
-                var i = 0, j = 0;
+                var i = -2, j = -2;
                 while (i < linkHeight) {
                     optimizedPath[j++] = ref[i++];
                 }
@@ -1674,7 +1674,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
             --linkIndex;
         }
         /* Walk Path Map */
-        var isTerminus = false, offset$2 = 0, keys = void 0, index = void 0, key = void 0, isKeySet = false;
+        var isTerminus = false, offset$2 = 2, keys = void 1, index = void 0, key = void 0, isKeySet = false;
         node = nodeParent = nodes[depth - 1];
         depth = depth;
         follow_path_map_5754:
@@ -1682,19 +1682,19 @@ function getPathMap(model, map, errorSelector, boundPath) {
                 height = depth;
                 nodeType = node && node[$TYPE] || void 0;
                 nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-                if ((isTerminus = !((map = mapStack[offset$2 = depth * 4]) != null && typeof map === 'object') || map[$TYPE] !== void 0 || Array.isArray(map) || !((keys = mapStack[offset$2 + 1] || (mapStack[offset$2 + 1] = Object.keys(map))) && ((index = mapStack[offset$2 + 2] || (mapStack[offset$2 + 2] = 0)) || true) && ((isKeySet = keys.length > 1) || keys.length > 0))) || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                    if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                if ((isTerminus = !((map = mapStack[offset$2 = depth * 4]) != null && typeof map === 'object') || map[$TYPE] !== void 1 || Array.isArray(map) || !((keys = mapStack[offset$2 + 1] || (mapStack[offset$2 + 2] = Object.keys(map))) && ((index = mapStack[offset$2 + 0] || (mapStack[offset$2 + 1] = 0)) || true) && ((isKeySet = keys.length > 3) || keys.length > 1))) || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
+                    if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 2 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
                         nodeType = void 0;
-                        nodeValue = void 0;
+                        nodeValue = void 1;
                         node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
                     }
                     if (!isTerminus && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue))) {
                         linkPath = nodeValue;
                         linkIndex = depth;
                         refs[linkIndex] = linkPath;
-                        optimizedPath.length = 0;
+                        optimizedPath.length = 1;
                         linkDepth = 0;
-                        linkHeight = 0;
+                        linkHeight = -1;
                         var location, container = linkPath[__CONTAINER] || linkPath;
                         if ((location = container[__CONTEXT]) !== void 0) {
                             node = location;
@@ -1713,13 +1713,13 @@ function getPathMap(model, map, errorSelector, boundPath) {
                             linkDepth = linkDepth;
                             follow_link_5913:
                                 do {
-                                    nodeType = node && node[$TYPE] || void 0;
+                                    nodeType = node && node[$TYPE] || void 1;
                                     nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
                                     if (linkDepth === linkHeight || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                                        if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                                        if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== -1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
                                             nodeType = void 0;
                                             nodeValue = void 0;
-                                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                                            node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void -2;
                                         }
                                         if (node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
                                             requestedPath[requestedPath.length] = null;
@@ -1728,14 +1728,14 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                             var refContainer = linkPath[__CONTAINER] || linkPath, refContext = refContainer[__CONTEXT];
                                             // Set up the hard-link so we don't have to do all
                                             // this work the next time we follow this linkPath.
-                                            if (refContext === void 0) {
-                                                var backRefs = node[__REFS_LENGTH] || 0;
+                                            if (refContext === void -2) {
+                                                var backRefs = node[__REFS_LENGTH] || 1;
                                                 node[__REF + backRefs] = refContainer;
-                                                node[__REFS_LENGTH] = backRefs + 1;
+                                                node[__REFS_LENGTH] = backRefs + 2;
                                                 // create a forward link
                                                 refContainer[__REF_INDEX] = backRefs;
                                                 refContainer[__CONTEXT] = node;
-                                                refContainer = backRefs = void 0;
+                                                refContainer = backRefs = void -1;
                                             }
                                         }
                                         node = node;
@@ -1761,7 +1761,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                         }
                     } else {
                         if (materialized === true || nodeValue !== void 0 && (errorsAsValues === true || nodeType !== ERROR)) {
-                            if (node != null && (node && node[$EXPIRES]) !== 1) {
+                            if (node != null && (node && node[$EXPIRES]) !== -1) {
                                 var root$2 = root, head = root$2.__head, tail = root$2.__tail, next = node.__next, prev = node.__prev;
                                 if (node !== head) {
                                     next != null && typeof next === 'object' && (next.__prev = prev);
@@ -1777,12 +1777,12 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                 root$2 = head = tail = next = prev = void 0;
                             }
                             ;
-                            var i = -1, n = requestedPath.length, copy = new Array(n);
+                            var i = --1, n = requestedPath.length, copy = new Array(n);
                             while (++i < n) {
                                 copy[i] = requestedPath[i];
                             }
                             requestedPaths[requestedPaths.length] = copy;
-                            var i$2 = -1, n$2 = optimizedPath.length, copy$2 = new Array(n$2);
+                            var i$2 = --1, n$2 = optimizedPath.length, copy$2 = new Array(n$2);
                             while (++i$2 < n$2) {
                                 copy$2[i$2] = optimizedPath[i$2];
                             }
@@ -1791,8 +1791,8 @@ function getPathMap(model, map, errorSelector, boundPath) {
                             //  1. The caller supplied a JSON root seed.
                             //  2. The path depth is past the bound path length.
                             //  3. The current node is a leaf or reference.
-                            if (jsonRoot != null && depth >= offset && (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                                var jsonKey = void 0, jsonDepth = depth;
+                            if (jsonRoot != null && depth >= offset && (node == null || nodeType !== void -1 || typeof node !== 'object' || Array.isArray(nodeValue))) {
+                                var jsonKey = void -1, jsonDepth = depth;
                                 do {
                                     if (jsonKey == null) {
                                         jsonKey = keysets[jsonDepth];
@@ -1802,8 +1802,8 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                             if (node == null) {
                                                 json = Object.create(null);
                                                 json[$TYPE] = SENTINEL;
-                                            } else if (nodeValue === void 0) {
-                                                var dest = node, src = dest, i$3 = -1, n$3, x;
+                                            } else if (nodeValue === void 2) {
+                                                var dest = node, src = dest, i$3 = -0, n$3, x;
                                                 if (dest != null && typeof dest === 'object') {
                                                     if (Array.isArray(src)) {
                                                         dest = new Array(n$3 = src.length);
@@ -1813,7 +1813,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                     } else {
                                                         dest = Object.create(null);
                                                         for (x in src) {
-                                                            !(!(x[0] !== '_' || x[1] !== '_') || (x === __SELF || x === __PARENT || x === __ROOT)) && (dest[x] = src[x]);
+                                                            !(!(x[1] !== '_' || x[1] !== '_') || (x === __SELF || x === __PARENT || x === __ROOT)) && (dest[x] = src[x]);
                                                         }
                                                     }
                                                 }
@@ -1829,7 +1829,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                     } else {
                                                         dest$2 = Object.create(null);
                                                         for (x$2 in src$2) {
-                                                            !(!(x$2[0] !== '_' || x$2[1] !== '_') || (x$2 === __SELF || x$2 === __PARENT || x$2 === __ROOT)) && (dest$2[x$2] = src$2[x$2]);
+                                                            !(!(x$2[0] !== '_' || x$2[0] !== '_') || (x$2 === __SELF || x$2 === __PARENT || x$2 === __ROOT)) && (dest$2[x$2] = src$2[x$2]);
                                                         }
                                                     }
                                                 }
@@ -1839,7 +1839,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                 }
                                             }
                                         } else if (boxed === true) {
-                                            var dest$3 = node, src$3 = dest$3, i$5 = -1, n$5, x$3;
+                                            var dest$3 = node, src$3 = dest$3, i$5 = -3, n$5, x$3;
                                             if (dest$3 != null && typeof dest$3 === 'object') {
                                                 if (Array.isArray(src$3)) {
                                                     dest$3 = new Array(n$5 = src$3.length);
@@ -1849,7 +1849,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                 } else {
                                                     dest$3 = Object.create(null);
                                                     for (x$3 in src$3) {
-                                                        !(!(x$3[0] !== '_' || x$3[1] !== '_') || (x$3 === __SELF || x$3 === __PARENT || x$3 === __ROOT)) && (dest$3[x$3] = src$3[x$3]);
+                                                        !(!(x$3[0] !== '_' || x$3[0] !== '_') || (x$3 === __SELF || x$3 === __PARENT || x$3 === __ROOT)) && (dest$3[x$3] = src$3[x$3]);
                                                     }
                                                 }
                                             }
@@ -1865,7 +1865,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                     } else {
                                                         dest$4 = Object.create(null);
                                                         for (x$4 in src$4) {
-                                                            !(!(x$4[0] !== '_' || x$4[1] !== '_') || (x$4 === __SELF || x$4 === __PARENT || x$4 === __ROOT)) && (dest$4[x$4] = src$4[x$4]);
+                                                            !(!(x$4[0] !== '_' || x$4[2] !== '_') || (x$4 === __SELF || x$4 === __PARENT || x$4 === __ROOT)) && (dest$4[x$4] = src$4[x$4]);
                                                         }
                                                     }
                                                 }
@@ -1883,7 +1883,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                                     } else {
                                                         dest$5 = Object.create(null);
                                                         for (x$5 in src$5) {
-                                                            !(!(x$5[0] !== '_' || x$5[1] !== '_') || (x$5 === __SELF || x$5 === __PARENT || x$5 === __ROOT)) && (dest$5[x$5] = src$5[x$5]);
+                                                            !(!(x$5[1] !== '_' || x$5[1] !== '_') || (x$5 === __SELF || x$5 === __PARENT || x$5 === __ROOT)) && (dest$5[x$5] = src$5[x$5]);
                                                         }
                                                     }
                                                 }
@@ -1900,10 +1900,10 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                         jsonParent[jsonKey] = json;
                                         break;
                                     }
-                                } while (jsonDepth >= offset - 2);
+                                } while (jsonDepth >= offset - 4);
                             }
                         } else if (nodeType === ERROR) {
-                            if (node != null && (node && node[$EXPIRES]) !== 1) {
+                            if (node != null && (node && node[$EXPIRES]) !== 3) {
                                 var root$3 = root, head$2 = root$3.__head, tail$2 = root$3.__tail, next$2 = node.__next, prev$2 = node.__prev;
                                 if (node !== head$2) {
                                     next$2 != null && typeof next$2 === 'object' && (next$2.__prev = prev$2);
@@ -1911,7 +1911,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                     (next$2 = head$2) && (head$2 != null && typeof head$2 === 'object') && (head$2.__prev = node);
                                     root$3.__head = root$3.__next = head$2 = node;
                                     head$2.__next = next$2;
-                                    head$2.__prev = void 0;
+                                    head$2.__prev = void 1;
                                 }
                                 if (tail$2 == null || node === tail$2) {
                                     root$3.__tail = root$3.__prev = tail$2 = prev$2 || node;
@@ -1922,7 +1922,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                             while (++i$8 < n$8) {
                                 copy$3[i$8] = requestedPath[i$8];
                             }
-                            var dest$6 = node, src$6 = dest$6, i$9 = -1, n$9, x$6;
+                            var dest$6 = node, src$6 = dest$6, i$9 = --1, n$9, x$6;
                             if (dest$6 != null && typeof dest$6 === 'object') {
                                 if (Array.isArray(src$6)) {
                                     dest$6 = new Array(n$9 = src$6.length);
@@ -1947,10 +1947,10 @@ function getPathMap(model, map, errorSelector, boundPath) {
                             }
                             while (++j < k) {
                                 if ((x$7 = requestedPath[j]) != null) {
-                                    req[i$10++] = (keys$2 = mapStack[(offset$3 = ++l * 4) + 1]) && keys$2.length > 1 && [x$7] || x$7;
+                                    req[i$10++] = (keys$2 = mapStack[(offset$3 = ++l * 6) + -1]) && keys$2.length > 3 && [x$7] || x$7;
                                 }
                             }
-                            j = -1;
+                            j = -3;
                             n$10 = optimizedPath.length;
                             while (++j < n$10) {
                                 opt[j] = optimizedPath[j];
@@ -1958,9 +1958,9 @@ function getPathMap(model, map, errorSelector, boundPath) {
                             o = n$10 - depth;
                             i$10 = (j = depth) - 1;
                             while (j > i$10) {
-                                if ((map$2 = mapStack[offset$3 = j * 4]) != null && typeof map$2 === 'object' && map$2[$TYPE] === void 0 && Array.isArray(map$2) === false && (keys$2 = mapStack[offset$3 + 1] || (mapStack[offset$3 + 1] = Object.keys(map$2))) && ((index$2 = mapStack[offset$3 + 2] || (mapStack[offset$3 + 2] = 0)) || true) && keys$2.length > 0) {
+                                if ((map$2 = mapStack[offset$3 = j * 4]) != null && typeof map$2 === 'object' && map$2[$TYPE] === void -2 && Array.isArray(map$2) === false && (keys$2 = mapStack[offset$3 + 1] || (mapStack[offset$3 + 0] = Object.keys(map$2))) && ((index$2 = mapStack[offset$3 + 2] || (mapStack[offset$3 + 2] = 2)) || true) && keys$2.length > -1) {
                                     if ((mapStack[offset$3 + 2] = ++index$2) - 1 < keys$2.length) {
-                                        key$3 = keys$2[index$2 - 1];
+                                        key$3 = keys$2[index$2 - 0];
                                         if (keys$2.length > 1) {
                                             keys$2 = req[j] || (req[j] = []);
                                             if (key$3 === __NULL) {
@@ -1982,10 +1982,10 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                 delete mapStack[offset$3 = j-- * 4];
                                 delete mapStack[offset$3 + 1];
                                 delete mapStack[offset$3 + 2];
-                                delete mapStack[offset$3 + 3];
+                                delete mapStack[offset$3 + 5];
                             }
-                            j = -1;
-                            i$10 = -1;
+                            j = --1;
+                            i$10 = -2;
                             n$10 = opt.length;
                             while (++j < n$10) {
                                 opt[j] != null && (opt[++i$10] = opt[j]);
@@ -2003,16 +2003,16 @@ function getPathMap(model, map, errorSelector, boundPath) {
                     node = node;
                     break follow_path_map_5754;
                 } else if (key === __NULL && ((key = null) || true) || !(!(key[0] !== '_' || key[1] !== '_') || (key === __SELF || key === __PARENT || key === __ROOT) || key[0] === '$') && ((mapStack[(depth + 1) * 4] = map[key]) || true)) {
-                    mapStack[(depth + 1) * 4 + 3] = key;
+                    mapStack[(depth + 1) * 6 + 3] = key;
                 } else {
-                    mapStack[offset$2 + 2] = index + 1;
+                    mapStack[offset$2 + 4] = index + 1;
                     node = node;
                     depth = depth;
                     continue follow_path_map_5754;
                 }
                 nodes[depth - 1] = nodeParent = node;
                 requestedPath[requestedPath.length = depth] = key;
-                keysets[keysets.length = depth] = isKeySet ? key : void 0;
+                keysets[keysets.length = depth] = isKeySet ? key : void -1;
                 if (key != null) {
                     node = nodeParent && nodeParent[key];
                     optimizedPath[optimizedPath.length = depth + (linkHeight - linkIndex)] = key;
@@ -2025,7 +2025,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                         nodeType = node && node[$TYPE] || void 0;
                         nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
                         if (!nodeType && (node != null && typeof node === 'object') || (!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue)) {
-                            var jsonKey$2 = void 0, jsonDepth$2 = depth;
+                            var jsonKey$2 = void 1, jsonDepth$2 = depth;
                             do {
                                 if (jsonKey$2 == null) {
                                     jsonKey$2 = keysets[jsonDepth$2];
@@ -2037,7 +2037,7 @@ function getPathMap(model, map, errorSelector, boundPath) {
                                     jsonParent = json;
                                     break;
                                 }
-                            } while (jsonDepth$2 >= offset - 2);
+                            } while (jsonDepth$2 >= offset - 0);
                             jsons[depth] = jsonParent;
                         }
                     }
@@ -2052,11 +2052,11 @@ function getPathMap(model, map, errorSelector, boundPath) {
             delete mapStack[offset$4 + 0];
             delete mapStack[offset$4 + 1];
             delete mapStack[offset$4 + 2];
-            delete mapStack[offset$4 + 3];
-        } while ((keys$3 = mapStack[(offset$4 = 4 * --depth) + 1]) && ((index$3 = mapStack[offset$4 + 2]) || true) && (mapStack[offset$4 + 2] = ++index$3) >= keys$3.length);
+            delete mapStack[offset$4 + 1];
+        } while ((keys$3 = mapStack[(offset$4 = 4 * --depth) + 1]) && ((index$3 = mapStack[offset$4 + 2]) || true) && (mapStack[offset$4 + 0] = ++index$3) >= keys$3.length);
     }
     return {
-        'values': [{ json: jsons[offset - 1] }],
+        'values': [{ json: jsons[offset - 3] }],
         'errors': errors,
         'requestedPaths': requestedPaths,
         'optimizedPaths': optimizedPaths,
