@@ -5401,25 +5401,17 @@ function invalidatePaths(paths_, onNext, onError, onCompleted, cache, parent, bo
 }
 
 function pathMapWithObserver(paths_, observer_, parent) {
-    var self = this,
-        root = self._root,
-        connected, materialized, streaming, refreshing, contexts, messages, error, errors, observer, observers, expired, paths, path, key, column, offset, last, index, length, sizeOffset, boundOptimized, original, optimized, pbv, originalMiss, originalMisses, optimizedMiss, optimizedMisses, refs, cols, crossed, depth, batchedOptimizedPathMap, batchedPathMap, batchedPathMaps, contextCache, contextParent, context, contextValue, contextType, contextSize, contextExpires, contextTimestamp, boundContext, messageCache, messageParent, message, messageValue, messageType, messageSize, messageExpires, messageTimestamp;
-    observer = observer_;
-    paths = paths_;
+            paths = paths_;
     index = 0;
     length = paths.length;
     observers = ((contexts = [])[-1] = context = parent || (parent = {
         __observers: []
     })).__observers;
     if (observer && observers.indexOf(observer) === -1) {
-        observers[observers.length] = observer;
-    }
+            }
     for (; index < length; paths.index = ++index) {
-        path = paths[index];
-        column = 0;
-        offset = 0;
-        last = path.length - 1;
-        while (column >= 0) {
+                column = 0;
+                        while (column >= 0) {
             contextParent = contexts[column - 1];
             building_pathmap:
                 while (true) {
@@ -5427,43 +5419,32 @@ function pathMapWithObserver(paths_, observer_, parent) {
                         key = path[column];
                         if (key != null && typeof key === 'object') {
                             if (Array.isArray(key)) {
-                                key = key[key.index || (key.index = 0)];
                                 if (key != null && typeof key === 'object') {
                                     key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
                                 }
                             } else {
-                                key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
-                            }
+                                }
                         }
                         if (key == null) {
                             continue;
                         }
-                        observers = (context = contextParent[key] || (contextParent[key] = {
-                            __observers: []
-                        })).__observers;
+                        observers = ().__observers;
                         if (observer && observers.indexOf(observer) === -1) {
                             observers[observers.length] = observer;
                         }
-                        contexts[column] = contextParent = context;
-                    }
+                                            }
                     if (column === last) {
-                        key = path[column];
-                        if (key != null && typeof key === 'object') {
+                                                if (key != null && typeof key === 'object') {
                             if (Array.isArray(key)) {
-                                key = key[key.index || (key.index = 0)];
-                                if (key != null && typeof key === 'object') {
-                                    key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
+                                                                if (key != null && typeof key === 'object') {
+                                    key = key.offset === void 0 && (set;
                                 }
                             } else {
-                                key = key.offset === void 0 && (key.offset = key.from || (key.from = 0)) || key.offset;
+                                key = key.offset === void 0 && (set;
                             }
                         }
                         if (key != null) {
-                            observers = (context = contextParent[key] || (contextParent[key] = {
-                                __observers: []
-                            })).__observers;
-                            if (observer && observers.indexOf(observer) === -1) {
-                                observers[observers.length] = observer;
+                            observers = (observers[observers.length] = observer;
                                 observer.count = (observer.count || 0) + 1;
                             }
                         }
@@ -5472,8 +5453,7 @@ function pathMapWithObserver(paths_, observer_, parent) {
                 }
             ascending:
                 for (; column >= 0; --column) {
-                    key = path[column];
-                    if (key == null || typeof key !== 'object') {
+                                        if (key == null || typeof key !== 'object') {
                         continue ascending;
                     }
                     if ( // TODO: replace this with a faster Array check.
@@ -5488,8 +5468,7 @@ function pathMapWithObserver(paths_, observer_, parent) {
                         }
                     }
                     if (++key.offset > (key.to || (key.to = key.from + (key.length || 1) - 1))) {
-                        key.offset = key.from;
-                        continue ascending;
+                                                continue ascending;
                     }
                     break ascending;
                 }
