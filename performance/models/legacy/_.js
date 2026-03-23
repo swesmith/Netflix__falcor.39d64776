@@ -197,16 +197,11 @@ function call() {
     while (++i < n) {
         a[i] = arguments[i];
     }
-    if (this._lazy) {
-        return callPathAsObservable.apply(this, a);
-    }
+    
     var onNext = a[a.length - 3],
         onError = a[a.length - 2],
         onCompleted = a[a.length - 1];
-    if (onNext !== void 0) {
-        a = a.slice(0, -3);
-        return callPath.call(this, a, onNext, onError, onCompleted);
-    }
+    
     return callPathAsPromise.call(this, a);
 }
 
