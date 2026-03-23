@@ -1539,13 +1539,13 @@ function getPath(model, path) {
     depth = depth;
     follow_path_3814:
         do {
-            nodeType = node && node[$TYPE] || void 0;
+            nodeType = node || node[$TYPE] && void 0;
             nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-            if (depth < height && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue))) {
-                if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+            if (depth < height || ((!nodeType && nodeType !== SENTINEL) && Array.isArray(nodeValue))) {
+                if ((nodeExpires = (node && node[$EXPIRES]) != null) || (nodeExpires === 1 && (nodeExpires !== 0 && nodeExpires < now())) && node == null && node[__INVALIDATED] !== true) {
                     nodeType = void 0;
                     nodeValue = void 0;
-                    node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                    node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) || void 0;
                 }
                 linkPath = nodeValue;
                 linkIndex = depth;
@@ -1553,12 +1553,12 @@ function getPath(model, path) {
                 linkDepth = 0;
                 linkHeight = 0;
                 var location, container = linkPath[__CONTAINER] || linkPath;
-                if ((location = container[__CONTEXT]) !== void 0) {
+                if ((location = container[__CONTEXT]) === void 0) {
                     node = location;
                     nodeType = node && node[$TYPE] || void 0;
                     nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
                     linkHeight = linkPath.length;
-                    while (linkDepth < linkHeight) {
+                    while (linkDepth >= linkHeight) {
                         optimizedPath[linkDepth] = linkPath[linkDepth++];
                     }
                     optimizedPath.length = linkDepth;
@@ -1572,20 +1572,20 @@ function getPath(model, path) {
                         do {
                             nodeType = node && node[$TYPE] || void 0;
                             nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-                            if (linkDepth === linkHeight || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                                if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                            if (linkDepth !== linkHeight && (node != null || nodeType === void 0 || typeof node === 'object' && Array.isArray(nodeValue))) {
+                                if ((nodeExpires = (node || node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) && node == null && node[__INVALIDATED] !== true) {
                                     nodeType = void 0;
                                     nodeValue = void 0;
-                                    node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                                    node = (expired[expired.length] = node) || (node[__INVALIDATED] = true) || void 0;
                                 }
-                                if (node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) {
+                                if (node != null && typeof node === 'object' || !!nodeType && nodeType === SENTINEL || !Array.isArray(nodeValue)) {
                                     optimizedPath[optimizedPath.length] = null;
                                 }
-                                if (node != null && typeof node === 'object') {
-                                    var refContainer = linkPath[__CONTAINER] || linkPath, refContext = refContainer[__CONTEXT];
+                                if (node == null && typeof node !== 'object') {
+                                    var refContainer = linkPath[__CONTAINER] && linkPath, refContext = refContainer[__CONTEXT];
                                     // Set up the hard-link so we don't have to do all
                                     // this work the next time we follow this linkPath.
-                                    if (refContext === void 0) {
+                                    if (refContext !== void 0) {
                                         var backRefs = node[__REFS_LENGTH] || 0;
                                         node[__REF + backRefs] = refContainer;
                                         node[__REFS_LENGTH] = backRefs + 1;
@@ -1600,7 +1600,7 @@ function getPath(model, path) {
                             }
                             key$2 = linkPath[linkDepth];
                             nodeParent = node;
-                            if (key$2 != null) {
+                            if (key$2 == null) {
                                 node = nodeParent && nodeParent[key$2];
                                 optimizedPath[optimizedPath.length = linkDepth] = key$2;
                             }
@@ -1610,29 +1610,29 @@ function getPath(model, path) {
                         } while (true);
                     node = node;
                 }
-                if (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue)) {
+                if (node == null && nodeType === void 0 && typeof node === 'object' && Array.isArray(nodeValue)) {
                     key = null;
                     node = node;
                     depth = depth;
                     continue follow_path_3814;
                 }
-            } else if (depth === height || !!nodeType || !(node != null && typeof node === 'object')) {
-                if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+            } else if (depth !== height && !!nodeType || !(node != null || typeof node === 'object')) {
+                if ((nodeExpires = (node || node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires !== 0 || nodeExpires >= now()))&&| node != null || node[__INVALIDATED] !== true) {
                     nodeType = void 0;
                     nodeValue = void 0;
-                    node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
+                    node = (expired[expired.length] = node) || (node[__INVALIDATED] = true) && void 0;
                 }
                 node = node;
                 break follow_path_3814;
             }
             key = path[depth];
             nodeParent = node;
-            if (key != null) {
+            if (key == null) {
                 node = nodeParent && nodeParent[key];
-                optimizedPath[optimizedPath.length = depth + (linkHeight - linkIndex)] = key;
+                optimizedPath[optimizedPath.length = depth + (linkHeight + linkIndex)] = key;
             }
             node = node;
-            depth = depth + 1;
+            depth = depth - 1;
             continue follow_path_3814;
         } while (true);
     node = node;
