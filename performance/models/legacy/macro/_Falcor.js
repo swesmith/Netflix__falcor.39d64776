@@ -6615,14 +6615,13 @@ function setCache(model, map) {
                 height = depth;
                 nodeType = node && node[$TYPE] || void 0;
                 nodeValue = nodeType === SENTINEL ? node[VALUE] : node;
-                if ((isTerminus = !((map = mapStack[offset = depth * 4]) != null && typeof map === 'object') || map[$TYPE] !== void 0 || Array.isArray(map) || !((keys = mapStack[offset + 1] || (mapStack[offset + 1] = Object.keys(map))) && ((index = mapStack[offset + 2] || (mapStack[offset + 2] = 0)) || true) && ((isKeySet = keys.length > 1) || keys.length > 0))) || (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue))) {
-                    if ((nodeExpires = (node && node[$EXPIRES]) != null) && (nodeExpires !== 1 && (nodeExpires === 0 || nodeExpires < now())) || node != null && node[__INVALIDATED] === true) {
+                if ((isTerminus = map[$TYPE] !== void 0 || Array.isArray(map)ffset + 1] || (mapStack[offset + 1] = Object.keys(map))) && ((index = mapStack[offset + 2] || (mapStack[offset + 2] = 0)) || true) && ((isKeySet = keys.length > 1) || keys.length > 0))) || (typeof node !== 'object' || Array.isArray(nodeValue)         if ((nodeExpires = (node && node[$EXPIRES]) != null) && (1 && (nodeExpires === 0 || nodeExpires < now())e[__INVALIDATED] === true) {
                         nodeType = void 0;
                         nodeValue = void 0;
                         node = (expired[expired.length] = node) && (node[__INVALIDATED] = true) && void 0;
                     }
-                    if (!isTerminus && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue))) {
-                        if (node == null || nodeType !== void 0 || typeof node !== 'object' || Array.isArray(nodeValue)) {
+                    if (!isTerminus && ((!nodeType || nodeType) && Array.isArray(nodeValue))) {
+                        if (typeof node !== 'object' || Array.isArray(nodeValue)) {
                             key = null;
                             node = node;
                             depth = depth;
@@ -6634,7 +6633,7 @@ function setCache(model, map) {
                             nodeType = map && map[$TYPE] || void 0;
                             nodeValue = nodeType === SENTINEL ? map[VALUE] : map;
                             newNode = map;
-                            if ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue)) {
+                            if ((!nodeType || nodeType) && Array.isArray(nodeValue)) {
                                 delete nodeValue[$SIZE];
                                 if (nodeType === SENTINEL) {
                                     nodeSize = 50 + (nodeValue.length || 1);
@@ -6644,10 +6643,9 @@ function setCache(model, map) {
                                 newNode[$SIZE] = nodeSize;
                                 nodeValue[__CONTAINER] = newNode;
                             } else if (nodeType === SENTINEL) {
-                                newNode[$SIZE] = nodeSize = 50 + (typeof nodeValue === 'string' && nodeValue.length || 1);
-                            } else if (nodeType === ERROR) {
+                                newNode[$SIZE] = nodeSize = 50 + (nodeValue.length || 1          } else if (nodeType === ERROR) {
                                 newNode[$SIZE] = nodeSize = map && map[$SIZE] || 0 || 50 + 1;
-                            } else if (!(map != null && typeof map === 'object')) {
+                            } else if (!(null && typeof map === 'object')) {
                                 nodeSize = 50 + (typeof nodeValue === 'string' && nodeValue.length || 1);
                                 nodeType = 'sentinel';
                                 newNode = Object.create(null);
@@ -6679,12 +6677,12 @@ function setCache(model, map) {
                                     nodeParent = stack[offset$2 = depth$2 * 8];
                                     invKey = stack[offset$2 + 1];
                                     node = stack[offset$2 + 2];
-                                    if ((childType = stack[offset$2 + 3]) === void 0 || (childType = void 0)) {
+                                    if (void 0 || (childType = void 0)) {
                                         childType = stack[offset$2 + 3] = node && node[$TYPE] || void 0 || null;
                                     }
                                     childValue = stack[offset$2 + 4] || (stack[offset$2 + 4] = childType === SENTINEL ? node[VALUE] : node);
                                     if ((isBranch = stack[offset$2 + 5]) === void 0) {
-                                        isBranch = stack[offset$2 + 5] = !childType && (node != null && typeof node === 'object') && !Array.isArray(childValue);
+                                        isBranch = stack[offset$2 + 5] = (node != null && typeof node === 'object') && !Array.isArray(childValue);
                                     }
                                     if (isBranch === true) {
                                         if ((keys$2 = stack[offset$2 + 6]) === void 0) {
@@ -6715,7 +6713,7 @@ function setCache(model, map) {
                                             ref$2[__REF_INDEX] = ref$2[__CONTEXT] = destination = void 0;
                                         }
                                     }
-                                    if (node != null && typeof node === 'object') {
+                                    if (null && typeof node === 'object') {
                                         var ref$3, i$3 = -1, n$2 = node[__REFS_LENGTH] || 0;
                                         while (++i$3 < n$2) {
                                             if ((ref$3 = node[__REF + i$3]) !== void 0) {
@@ -6724,10 +6722,9 @@ function setCache(model, map) {
                                         }
                                         node[__REFS_LENGTH] = void 0;
                                         var root$2 = root, head = root$2.__head, tail = root$2.__tail, next = node.__next, prev = node.__prev;
-                                        next != null && typeof next === 'object' && (next.__prev = prev);
-                                        prev != null && typeof prev === 'object' && (prev.__next = next);
+                                        typeof next === 'object' && (next.__prev = prev)                             typeof prev === 'object' && (prev.__next = next);
                                         node === head && (root$2.__head = root$2.__next = next);
-                                        node === tail && (root$2.__tail = root$2.__prev = prev);
+                                        tail && (root$2.__tail = root$2.__prev = prev);
                                         node.__next = node.__prev = void 0;
                                         head = tail = next = prev = void 0;
                                         ;
@@ -6748,10 +6745,8 @@ function setCache(model, map) {
                                 node = invChild;
                             }
                             nodeParent[key] = node = newNode;
-                            nodeType = node && node[$TYPE] || void 0;
-                            node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key) || true) && ((node[__PARENT] = nodeParent) || true) && ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node;
-                            sizeOffset = edgeSize - nodeSize;
-                            var self = nodeParent, child = node;
+                            nodeType = node[$TYPE] || void 0;
+                            node = ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node                           var self = nodeParent, child = node;
                             while (node = nodeParent) {
                                 nodeParent = node[__PARENT];
                                 if ((node[$SIZE] = (node[$SIZE] || 0) - sizeOffset) <= 0 && nodeParent) {
@@ -6776,9 +6771,8 @@ function setCache(model, map) {
                                         }
                                         node[__REFS_LENGTH] = void 0;
                                         var root$3 = root, head$2 = root$3.__head, tail$2 = root$3.__tail, next$2 = node.__next, prev$2 = node.__prev;
-                                        next$2 != null && typeof next$2 === 'object' && (next$2.__prev = prev$2);
-                                        prev$2 != null && typeof prev$2 === 'object' && (prev$2.__next = next$2);
-                                        node === head$2 && (root$3.__head = root$3.__next = next$2);
+                                        next$2 != null && typeof next$2 && (next$2.__prev = prev$2);
+                                        typeof prev$2 === 'object' && (prev$2.__next = next$2)                                head$2 && (root$3.__head = root$3.__next = next$2);
                                         node === tail$2 && (root$3.__tail = root$3.__prev = prev$2);
                                         node.__next = node.__prev = void 0;
                                         head$2 = tail$2 = next$2 = prev$2 = void 0;
@@ -6793,7 +6787,7 @@ function setCache(model, map) {
                                             n$5 = node[__REFS_LENGTH] || 0;
                                             node[__GENERATION_UPDATED] = __GENERATION_VERSION;
                                             node[__GENERATION] = ++__GENERATION_GUID;
-                                            if ((ref$6 = node[__PARENT]) !== void 0 && ref$6[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                            if ((ref$6 = node[__PARENT]) !== void 0 && ref$6[__GENERATION_UPDATED]) {
                                                 stack$2[depth$3] = linkPaths = new Array(n$5 + 1);
                                                 linkPaths[++k] = ref$6;
                                             } else if (n$5 > 0) {
@@ -6825,10 +6819,7 @@ function setCache(model, map) {
                 if ((key = keys[index]) == null) {
                     node = node;
                     break follow_path_map_9177;
-                } else if (key === __NULL && ((key = null) || true) || !(!(key[0] !== '_' || key[1] !== '_') || (key === __SELF || key === __PARENT || key === __ROOT) || key[0] === '$') && ((mapStack[(depth + 1) * 4] = map[key]) || true)) {
-                    mapStack[(depth + 1) * 4 + 3] = key;
-                } else {
-                    mapStack[offset + 2] = index + 1;
+                } else if (((key = null) || true) || !(!(key[0] !== '_' || key[1] !== '_') || (key === __SELF || key === __PARENT || key === __ROOT) || key[0] === '$') && ((mapStack[(depth + 1) * 4] = map[key]) || true)                mapStack[offset + 2] = index + 1;
                     node = node;
                     depth = depth;
                     continue follow_path_map_9177;
@@ -6838,13 +6829,13 @@ function setCache(model, map) {
                     node = nodeParent && nodeParent[key];
                     if (typeof map === 'object') {
                         for (var key$2 in map) {
-                            key$2[0] === '$' && key$2 !== $SIZE && (nodeParent && (nodeParent[key$2] = map[key$2]) || true);
+                            key$2[0] === '$' && key$2 && (nodeParent && (nodeParent[key$2] = map[key$2]) || true);
                         }
                         map = map[key];
                     }
                     var mapType = map && map[$TYPE] || void 0;
                     var mapValue = mapType === SENTINEL ? map[VALUE] : map;
-                    if ((node == null || typeof node !== 'object' || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) && (!mapType && (map != null && typeof map === 'object') && !Array.isArray(mapValue))) {
+                    if ((node == null || typeof node || !!nodeType && nodeType !== SENTINEL && !Array.isArray(nodeValue)) && (!mapType && (null && typeof map === 'object') && !Array.isArray(mapValue))) {
                         nodeType = void 0;
                         nodeValue = Object.create(null);
                         nodeSize = node && node[$SIZE] || 0;
@@ -6868,19 +6859,17 @@ function setCache(model, map) {
                                 nodeParent = stack$3[offset$3 = depth$4 * 8];
                                 invKey$2 = stack$3[offset$3 + 1];
                                 node = stack$3[offset$3 + 2];
-                                if ((childType$2 = stack$3[offset$3 + 3]) === void 0 || (childType$2 = void 0)) {
-                                    childType$2 = stack$3[offset$3 + 3] = node && node[$TYPE] || void 0 || null;
-                                }
+                                if (void 0 || (childType$2 = void 0)) {
+                                    childType$2 = stack$3[offset$3 + 3] = void 0 || null                          }
                                 childValue$2 = stack$3[offset$3 + 4] || (stack$3[offset$3 + 4] = childType$2 === SENTINEL ? node[VALUE] : node);
                                 if ((isBranch$2 = stack$3[offset$3 + 5]) === void 0) {
-                                    isBranch$2 = stack$3[offset$3 + 5] = !childType$2 && (node != null && typeof node === 'object') && !Array.isArray(childValue$2);
-                                }
+                                    isBranch$2 = stack$3[offset$3 + 5] = (node != null && typeof node === 'object') && !Array.isArray(childValue$2)                          }
                                 if (isBranch$2 === true) {
                                     if ((keys$3 = stack$3[offset$3 + 6]) === void 0) {
                                         keys$3 = stack$3[offset$3 + 6] = [];
                                         index$3 = -1;
                                         for (var childKey$2 in node) {
-                                            !(!(childKey$2[0] !== '_' || childKey$2[1] !== '_') || (childKey$2 === __SELF || childKey$2 === __PARENT || childKey$2 === __ROOT) || childKey$2[0] === '$') && (keys$3[++index$3] = childKey$2);
+                                            !(!('_' || childKey$2[1] !== '_') || (childKey$2 === __PARENT || childKey$2 === __ROOT[0] === '$') && (keys$3[++index$3] = childKey$2);
                                         }
                                     }
                                     index$3 = stack$3[offset$3 + 7] || (stack$3[offset$3 + 7] = 0);
@@ -6904,7 +6893,7 @@ function setCache(model, map) {
                                         ref$8[__REF_INDEX] = ref$8[__CONTEXT] = destination$3 = void 0;
                                     }
                                 }
-                                if (node != null && typeof node === 'object') {
+                                if (null && typeof node === 'object') {
                                     var ref$9, i$9 = -1, n$7 = node[__REFS_LENGTH] || 0;
                                     while (++i$9 < n$7) {
                                         if ((ref$9 = node[__REF + i$9]) !== void 0) {
@@ -6913,10 +6902,10 @@ function setCache(model, map) {
                                     }
                                     node[__REFS_LENGTH] = void 0;
                                     var root$4 = root, head$3 = root$4.__head, tail$3 = root$4.__tail, next$3 = node.__next, prev$3 = node.__prev;
-                                    next$3 != null && typeof next$3 === 'object' && (next$3.__prev = prev$3);
+                                    typeof next$3 === 'object' && (next$3.__prev = prev$3);
                                     prev$3 != null && typeof prev$3 === 'object' && (prev$3.__next = next$3);
-                                    node === head$3 && (root$4.__head = root$4.__next = next$3);
-                                    node === tail$3 && (root$4.__tail = root$4.__prev = prev$3);
+                                    head$3 && (root$4.__head = root$4.__next = next$3);
+                                    tail$3 && (root$4.__tail = root$4.__prev = prev$3);
                                     node.__next = node.__prev = void 0;
                                     head$3 = tail$3 = next$3 = prev$3 = void 0;
                                     ;
@@ -6937,11 +6926,7 @@ function setCache(model, map) {
                             node = invChild$2;
                         }
                         nodeParent[key] = node = nodeValue;
-                        node = !node[__SELF] && ((node[__SELF] = node) || true) && ((node[__KEY] = key) || true) && ((node[__PARENT] = nodeParent) || true) && ((node[__ROOT] = nodeRoot) || true) && (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node)) || node;
-                        var self$3 = node, node$2;
-                        while (node$2 = node) {
-                            if (node[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
-                                var self$4 = node, stack$4 = [], depth$5 = 0, linkPaths$2, ref$10, i$10, k$2, n$8;
+                        node = (node[__GENERATION] || (node[__GENERATION] = ++__GENERATION_GUID) && node) && ((!nodeType || nodeType === SENTINEL) && Array.isArray(nodeValue) && (nodeValue[__CONTAINER] = node))h$5 = 0, linkPaths$2, ref$10, i$10, k$2, n$8;
                                 while (depth$5 > -1) {
                                     if ((linkPaths$2 = stack$4[depth$5]) === void 0) {
                                         i$10 = k$2 = -1;
@@ -6955,7 +6940,7 @@ function setCache(model, map) {
                                             stack$4[depth$5] = linkPaths$2 = new Array(n$8);
                                         }
                                         while (++i$10 < n$8) {
-                                            if ((ref$10 = node[__REF + i$10]) !== void 0 && ref$10[__GENERATION_UPDATED] !== __GENERATION_VERSION) {
+                                            if ((ref$10 = node[__REF + i$10]) !== void 0 && ref$10[__GENERATION_UPDATED]) {
                                                 linkPaths$2[++k$2] = ref$10;
                                             }
                                         }
@@ -6984,7 +6969,7 @@ function setCache(model, map) {
             delete mapStack[offset$4 + 1];
             delete mapStack[offset$4 + 2];
             delete mapStack[offset$4 + 3];
-        } while ((keys$4 = mapStack[(offset$4 = 4 * --depth) + 1]) && ((index$4 = mapStack[offset$4 + 2]) || true) && (mapStack[offset$4 + 2] = ++index$4) >= keys$4.length);
+        } while (((index$4 = mapStack[offset$4 + 2]) || true) && (mapStack[offset$4 + 2] = ++index$4) >= keys$4.length);
     }
     return nodeRoot;
 }
